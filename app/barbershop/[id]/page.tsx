@@ -100,21 +100,21 @@ const BarbershopPage = async ({ params }: BarbershopPageProps) => {
 
           {/* TÍTULO */}
           <div className="border-b border-solid p-5">
-            <h1 className="mb-3 text-xl font-bold">{barbershop.name}</h1>
+            <h1 className="mb-3">{barbershop.name}</h1>
             <div className="mb-2 flex items-center gap-2">
-              <MapPinIcon className="text-primary" size={18} />
+              <MapPinIcon className="text-confirmed" size={18} />
               <p className="text-sm">{barbershop?.address}</p>
             </div>
 
             <div className="flex items-center gap-2">
-              <StarIcon className="fill-primary text-primary" size={18} />
+              <StarIcon className="fill-confirmed text-confirmed" size={18} />
               <p className="text-sm">5,0 (499 avaliações)</p>
             </div>
           </div>
 
           {/* DESCRIÇÃO */}
           <div className="space-y-2 border-b border-solid p-5 md:hidden">
-            <h2 className="text-xs font-bold uppercase text-gray-400">
+            <h2 className="text-xs font-bold uppercase text-muted-foreground">
               Sobre nós
             </h2>
             <p className="text-justify text-sm">{barbershop?.description}</p>
@@ -122,7 +122,7 @@ const BarbershopPage = async ({ params }: BarbershopPageProps) => {
 
           {/* SERVIÇOS */}
           <div className="flex flex-col space-y-3 border-b border-solid">
-            <h2 className="mt-4 text-xs font-bold uppercase text-gray-400">
+            <h2 className="mt-4 text-xs font-bold uppercase text-muted-foreground">
               Serviços
             </h2>
             <div className="space-y-3">
@@ -149,8 +149,8 @@ const BarbershopPage = async ({ params }: BarbershopPageProps) => {
             <div className="w-full space-y-4 border-b border-solid py-3">
               <BarberShopDetails key={barbershop.id} barbershop={barbershop} />
               <div className="justify-center">
-                <h1 className="font-bold uppercase">Sobre nós</h1>
-                <p className="text-sm text-gray-400">
+                <h2 className="text-xl uppercase">Sobre nós</h2>
+                <p className="text-sm text-muted-foreground">
                   {barbershop.description}
                 </p>
               </div>
@@ -165,7 +165,7 @@ const BarbershopPage = async ({ params }: BarbershopPageProps) => {
             <div className="mt-5 space-y-2 pt-4">
               {dayPairs.map(([day, time], index) => (
                 <div key={index} className="flex justify-between p-2">
-                  <span className="text-gray-400">{day}</span>
+                  <span className="text-muted-foreground">{day}</span>
                   <span>{time}</span>
                 </div>
               ))}

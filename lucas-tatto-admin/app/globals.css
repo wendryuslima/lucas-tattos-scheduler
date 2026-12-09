@@ -1,26 +1,97 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: 0.15907 0 0;
+  --foreground: 0.93972 0.00545 95.10;
+  --sidebar: 0.13979 0 0;
+  --panel: 0.18220 0 0;
+  --surface-secondary: 0.22213 0 0;
+  --hover: 0.20904 0 0;
+  --border: 0.28019 0.00360 106.63;
+  --text-secondary: 0.60349 0.00323 84.56;
+  --text-subtle: 0.43860 0 0;
+  --primary: 0.92151 0.00963 93.57;
+  --primary-foreground: 0.18220 0 0;
+  --confirmed: 0.75920 0.04291 111.91;
+  --confirmed-background: 0.26062 0.01451 113.20;
+  --pending: 0.77020 0.05450 75.31;
+  --pending-background: 0.26623 0.02137 72.90;
+  --cancelled: 0.68063 0.06432 30.10;
+  --radius: 6px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: oklch(var(--background));
+  --color-foreground: oklch(var(--foreground));
+  --color-sidebar: oklch(var(--sidebar));
+  --color-panel: oklch(var(--panel));
+  --color-surface-secondary: oklch(var(--surface-secondary));
+  --color-hover: oklch(var(--hover));
+  --color-border: oklch(var(--border));
+  --color-text-secondary: oklch(var(--text-secondary));
+  --color-text-subtle: oklch(var(--text-subtle));
+  --color-primary: oklch(var(--primary));
+  --color-primary-foreground: oklch(var(--primary-foreground));
+  --color-confirmed: oklch(var(--confirmed));
+  --color-confirmed-background: oklch(var(--confirmed-background));
+  --color-pending: oklch(var(--pending));
+  --color-pending-background: oklch(var(--pending-background));
+  --color-cancelled: oklch(var(--cancelled));
+  --font-sans: var(--font-dm-sans);
+  --font-brand: var(--font-manrope);
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: var(--radius);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: oklch(var(--background));
+  color: oklch(var(--foreground));
+  font-family: var(--font-dm-sans), sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-manrope), sans-serif;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+h1 {
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: oklch(var(--text-subtle));
+}
+
+:focus-visible {
+  outline: 1px solid oklch(var(--confirmed));
+  outline-offset: 2px;
+}
+
+.display-number {
+  font-family: var(--font-manrope), sans-serif;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+@media (min-width: 768px) {
+  h1 {
+    font-size: 34px;
+  }
 }

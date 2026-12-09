@@ -74,7 +74,7 @@ const BookingItem = ({ booking }: BookingItemProps) => {
             {/* {Esquerda} */}
             <div className="flex flex-col gap-2 py-5 pl-5">
               <Badge
-                variant={isConfirmed ? "default" : "secondary"}
+                variant={isConfirmed ? "confirmed" : "secondary"}
                 className="w-fit"
               >
                 {isConfirmed ? "Confirmado" : "Finalizado"}
@@ -90,11 +90,11 @@ const BookingItem = ({ booking }: BookingItemProps) => {
             </div>
 
             {/* {Direita} */}
-            <div className="flex flex-col items-center justify-center gap-3 border-l-2 border-solid px-5 pr-5">
+            <div className="flex flex-col items-center justify-center gap-3 border-l border-solid px-5 pr-5">
               <p className="text-sm">
                 {format(booking.date, "MMMM", { locale: ptBR })}
               </p>
-              <p className="text-xl capitalize">
+              <p className="text-display-number text-xl capitalize">
                 {format(booking.date, "dd", { locale: ptBR })}
               </p>
               <p className="text-sm">
@@ -130,7 +130,7 @@ const BookingItem = ({ booking }: BookingItemProps) => {
 
         <div className="mt-6">
           <Badge
-            variant={isConfirmed ? "default" : "secondary"}
+            variant={isConfirmed ? "confirmed" : "secondary"}
             className="w-fit"
           >
             {isConfirmed ? "Confirmado" : "Finalizado"}

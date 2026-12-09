@@ -31,7 +31,7 @@ const MenuItem = () => {
 
             <div className="flex flex-col">
               <p className="font-bold">{data.user.name}</p>
-              <p className="text-xs text-gray-400">{data.user.email}</p>
+              <p className="text-xs text-muted-foreground">{data.user.email}</p>
             </div>
           </div>
         ) : (

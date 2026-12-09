@@ -181,11 +181,13 @@ const ServiceItem = ({ service, barbershop }: ServiceItemProps) => {
 
             <div className="flex w-full flex-col justify-between">
               <h3 className="font-semibold">{service.name}</h3>
-              <p className="text-sm text-gray-400">{service.description}</p>
+              <p className="text-sm text-muted-foreground">
+                {service.description}
+              </p>
 
               {/* Bloco de preço e botão */}
               <div className="mt-3 flex flex-col items-start gap-2">
-                <p className="text-sm font-bold text-primary">
+                <p className="text-display-number text-sm text-confirmed">
                   {Intl.NumberFormat("pt-br", {
                     style: "currency",
                     currency: "BRL",
@@ -257,7 +259,7 @@ const ServiceItem = ({ service, barbershop }: ServiceItemProps) => {
                         ) : timeList.length > 0 ? (
                           timeList.map((time) => (
                             <Button
-                              className="rounded-full"
+                              className="rounded-md"
                               onClick={() => handleTimeSelect(time)}
                               variant={
                                 selectedTime === time ? "default" : "outline"
@@ -288,7 +290,9 @@ const ServiceItem = ({ service, barbershop }: ServiceItemProps) => {
                             </div>
 
                             <div className="flex items-center justify-between">
-                              <h2 className="text-sm text-gray-400">Data</h2>
+                              <h2 className="text-sm text-muted-foreground">
+                                Data
+                              </h2>
                               <p className="text-sm">
                                 {format(selectedDay, "d 'de' MMMM", {
                                   locale: ptBR,
@@ -297,12 +301,14 @@ const ServiceItem = ({ service, barbershop }: ServiceItemProps) => {
                             </div>
 
                             <div className="flex items-center justify-between">
-                              <h2 className="text-sm text-gray-400">Horário</h2>
+                              <h2 className="text-sm text-muted-foreground">
+                                Horário
+                              </h2>
                               <p className="text-sm">{selectedTime}</p>
                             </div>
 
                             <div className="flex items-center justify-between">
-                              <h2 className="text-sm text-gray-400">
+                              <h2 className="text-sm text-muted-foreground">
                                 Barbearia
                               </h2>
                               <p className="text-sm">{barbershop.name}</p>

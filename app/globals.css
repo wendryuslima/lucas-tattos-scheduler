@@ -3,45 +3,106 @@
 @tailwind utilities;
 
 @layer base {
-  .dark {
-    --background: 225 9% 9%;
-    --foreground: 210 40% 98%;
+  :root {
+    --background: 0.15907 0 0;
+    --foreground: 0.93972 0.00545 95.10;
+    --sidebar: 0.13979 0 0;
+    --panel: 0.18220 0 0;
+    --hover: 0.20904 0 0;
+    --subtle: 0.43860 0 0;
 
-    --card: 228 9% 11%;
-    --card-foreground: 210 40% 98%;
+    --card: 0.18220 0 0;
+    --card-foreground: 0.93972 0.00545 95.10;
+    --popover: 0.18220 0 0;
+    --popover-foreground: 0.93972 0.00545 95.10;
 
-    --popover: 228 9% 11%;
-    --popover-foreground: 210 40% 98%;
+    --primary: 0.92151 0.00963 93.57;
+    --primary-foreground: 0.18220 0 0;
+    --secondary: 0.22213 0 0;
+    --secondary-foreground: 0.93972 0.00545 95.10;
+    --muted: 0.22213 0 0;
+    --muted-foreground: 0.60349 0.00323 84.56;
+    --accent: 0.22213 0 0;
+    --accent-foreground: 0.93972 0.00545 95.10;
 
-    --primary: 252 100% 69%;
-    --primary-foreground: 0 0% 100%;
+    --confirmed: 0.75920 0.04291 111.91;
+    --confirmed-background: 0.26062 0.01451 113.20;
+    --pending: 0.77020 0.05450 75.31;
+    --pending-background: 0.26623 0.02137 72.90;
+    --cancelled: 0.68063 0.06432 30.10;
+    --destructive: 0.68063 0.06432 30.10;
+    --destructive-foreground: 0.93972 0.00545 95.10;
 
-    --secondary: 228 6% 16%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 228 6% 16%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 228 6% 16%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 228 6% 16%;
-    --input: 228 6% 16%;
-    --ring: 212.7 26.8% 83.9%;
-
-    --radius: 0.5rem;
+    --border: 0.28019 0.00360 106.63;
+    --input: 0.28019 0.00360 106.63;
+    --ring: 0.75920 0.04291 111.91;
+    --radius: 6px;
   }
-}
 
-@layer base {
   * {
     @apply border-border antialiased;
   }
 
+  html {
+    @apply h-full;
+    color-scheme: dark;
+  }
+
   body {
     @apply h-full bg-background text-foreground;
+    font-family: var(--font-dm-sans), sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-manrope), sans-serif;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+  }
+
+  h1 {
+    font-size: 30px;
+    line-height: 1.15;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: oklch(var(--subtle));
+  }
+
+  :focus-visible {
+    outline: 1px solid oklch(var(--ring));
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 768px) {
+    h1 {
+      font-size: 34px;
+    }
+  }
+}
+
+@layer utilities {
+  .font-brand {
+    font-family: var(--font-manrope), sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  .font-ui {
+    font-family: var(--font-dm-sans), sans-serif;
+  }
+
+  .text-display-number {
+    font-family: var(--font-manrope), sans-serif;
+    font-weight: 750;
+    letter-spacing: -0.035em;
   }
 }

@@ -55,7 +55,7 @@ const Home = async () => {
       <Header />
       <main>
         <div className="relative bg-cover bg-top md:bg-[url('/hero.png')]">
-          <div className="absolute inset-0 z-0 grayscale md:bg-black/90" />
+          <div className="absolute inset-0 z-0 grayscale md:bg-background/90" />
           <div className="relative mx-auto max-w-[1440px] px-5 md:px-8">
             <div className="gap-16 md:flex md:py-16 xl:gap-32">
               <div
@@ -129,7 +129,7 @@ const Home = async () => {
 
               <div className="flex-1 md:w-[275px] lg:w-[520px] xl:w-[600px]">
                 <div className="space-y-3 pt-6 md:pt-0">
-                  <h2 className="text-gray-400 md:text-2xl md:font-bold md:uppercase">
+                  <h2 className="text-muted-foreground md:text-2xl md:font-bold md:uppercase">
                     Recomendados
                   </h2>
                   <BarbershopCarousel barbershops={barbershops} />
@@ -141,7 +141,7 @@ const Home = async () => {
 
         <div className="mx-auto max-w-[1440px] px-5 md:px-8">
           <div className="space-y-3 pt-6 md:pt-10">
-            <h2 className="text-gray-400 md:text-2xl md:font-bold md:uppercase">
+            <h2 className="text-muted-foreground md:text-2xl md:font-bold md:uppercase">
               Populares
             </h2>
             <BarbershopCarousel barbershops={popularsBarberShop} />

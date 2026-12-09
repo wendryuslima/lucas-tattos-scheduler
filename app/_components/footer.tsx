@@ -5,7 +5,7 @@ const Footer = () => {
     <footer>
       <Card className="mt-6">
         <CardContent className="px-5 py-6">
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-muted-foreground">
             {" "}
             © 2023 Copyright Barber-shop
           </p>
