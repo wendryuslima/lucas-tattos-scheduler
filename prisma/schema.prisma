@@ -8,16 +8,17 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String    @unique
-  emailVerified DateTime?
-  image         String?
-  accounts      Account[]
-  sessions      Session[]
-  bookings      Booking[]
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id                String    @id @default(cuid())
+  name              String?
+  email             String    @unique
+  emailVerified     DateTime?
+  image             String?
+  accounts          Account[]
+  sessions          Session[]
+  bookings          Booking[] @relation("BookingCustomer")
+  cancelledBookings Booking[] @relation("BookingCancelledBy")
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 }
 
 model Account {
@@ -82,13 +83,47 @@ model BarbershopService {
   bookings     Booking[]
 }
 
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+model AvailabilitySlot {
+  id        String    @id @default(uuid())
+  startsAt  DateTime
+  endsAt    DateTime
+  blockedAt DateTime?
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([startsAt])
+}
+
 model Booking {
   id        String            @id @default(uuid())
   userId    String
-  user      User              @relation(fields: [userId], references: [id])
+  user      User              @relation("BookingCustomer", fields: [userId], references: [id], onDelete: Restrict)
   serviceId String
-  service   BarbershopService @relation(fields: [serviceId], references: [id])
-  date      DateTime
-  createdAt DateTime          @default(now())
-  updatedAt DateTime          @updatedAt
+  service   BarbershopService @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  slotId String?
+  slot   AvailabilitySlot? @relation(fields: [slotId], references: [id], onDelete: Restrict)
+
+  date               DateTime
+  status             BookingStatus @default(CONFIRMED)
+  notes              String?
+  cancelledAt        DateTime?
+  cancelledById      String?
+  cancelledBy        User?         @relation("BookingCancelledBy", fields: [cancelledById], references: [id], onDelete: SetNull)
+  cancellationReason String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([slotId])
+  @@index([userId, status, date])
+  @@index([status, date])
+  @@index([cancelledById])
 }

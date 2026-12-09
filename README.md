@@ -1,3 +1,78 @@
+# Lucas Tattoo Scheduler
+
+## Banco compartilhado e transição da agenda
+
+O schema e o histórico de migrations continuam em `prisma/`. Cliente e admin
+devem usar esse mesmo modelo e banco, com uma única etapa responsável por aplicar
+as migrations. Não criar outro schema independente no projeto administrativo.
+
+A migration `20261208120000_add_tattoo_availability` adiciona:
+
+- `AvailabilitySlot`: início, fim e bloqueio manual dos horários definidos pelo
+  Lucas. A agenda é única, independente do serviço; não há tabela de profissionais.
+- `Booking.status`: `CONFIRMED`, `CANCELLED`, `COMPLETED` ou `NO_SHOW`.
+- Vínculo da reserva com um horário, observações, data, responsável e motivo do
+  cancelamento. Cancelar no novo fluxo deverá atualizar esses campos, sem apagar a reserva.
+- Restrições no PostgreSQL para impedir intervalos inválidos ou sobrepostos e
+  duas reservas não canceladas para o mesmo horário, inclusive sob concorrência.
+  Horários consecutivos são permitidos. Reservas canceladas preservam o vínculo e
+  permitem uma nova reserva; concluídas e faltas continuam ocupando o horário histórico.
+
+As tabelas de autenticação permanecem sem papel `CLIENT`/`ADMIN`. O controle do
+painel será implementado no servidor usando o `ADMIN_USER_ID` configurado manualmente;
+esta migration não implementa a autorização do painel.
+
+### Compatibilidade e próxima etapa
+
+Esta etapa prepara o banco; as telas e ações existentes ainda usam o fluxo antigo.
+`Barbershop`, `BarbershopService` e `Booking.date` foram preservados para não quebrar
+seus consumidores nem descartar dados. `Booking.slotId` é opcional durante a
+transição, pois as reservas antigas não têm duração conhecida. O status inicial
+delas é `CONFIRMED`: uma data passada não comprova conclusão ou falta.
+
+Antes de ativar a nova agenda, adaptar as ações e telas para:
+
+1. Mostrar os horários cadastrados pelo admin, substituindo a lista fixa de horas.
+2. Exigir `slotId` em toda nova reserva, copiar `startsAt` para `Booking.date` e
+   verificar no servidor que o horário está no futuro, desbloqueado e desocupado.
+   Coordenar reserva e bloqueio por transação/bloqueio da mesma linha de horário.
+3. Impedir alterações silenciosas de início/fim ou bloqueio de horários reservados.
+4. Cancelar por atualização de status e metadados, filtrando por usuário autenticado
+   ou validando `ADMIN_USER_ID`; adaptar listagens para considerar o status.
+5. Revisar reservas legadas futuras e atribuir os períodos corretos antes de abrir
+   a nova disponibilidade. As restrições por slot não cobrem reservas com `slotId` nulo.
+
+Guardar datas em UTC e apresentar a agenda em `America/Sao_Paulo`. Os campos
+`DateTime` mantêm o tipo `timestamp(3)` existente; a conversão de fuso é responsabilidade
+da aplicação. Bloquear um horário não remove seu intervalo: para reutilizá-lo,
+desbloquear o mesmo registro.
+
+### Validação e aplicação
+
+```bash
+npx prisma validate
+npx prisma generate
+npm run test:db
+```
+
+O teste exige Docker e usa `postgres:16-alpine` em um container temporário sem
+portas publicadas, sem volumes do projeto e sem ler `.env`. Aplica o histórico de
+migrations com uma reserva legada, testa as restrições e remove o container ao terminar.
+
+Para aplicar as migrations no banco de destino escolhido em `DATABASE_URL`:
+
+```bash
+npx prisma migrate deploy
+```
+
+As restrições CHECK, de exclusão e o índice único parcial são mantidos no SQL da
+migration, pois não são representados integralmente neste schema do Prisma 5.
+Usar as migrations para instalar essas garantias; `db push` não as substitui.
+O `prisma/seed.ts` antigo apaga dados e cria exemplos de barbearia: não executá-lo
+para esta migração.
+
+---
+
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Getting Started
