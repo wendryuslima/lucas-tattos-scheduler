@@ -15,8 +15,9 @@ import { usePathname } from "next/navigation"
 export function AdminBreadcrumb() {
   const pathname = usePathname()
   const currentPage =
-    adminNavigation.find(({ href }) => href === pathname)?.title ??
-    "Visão geral"
+    adminNavigation.find(
+      ({ href, route }) => href === pathname || route === pathname,
+    )?.title ?? "Visão geral"
 
   return (
     <Breadcrumb>

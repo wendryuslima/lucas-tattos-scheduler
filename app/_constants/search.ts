@@ -4,27 +4,27 @@ interface quickSearchOptions {
 }
 const quickSearchOptions: quickSearchOptions[] = [
   {
-    imageUrl: "/cabelo.png",
+    imageUrl: "/hair.png",
     title: "Cabelo",
   },
   {
-    imageUrl: "/barba.svg",
+    imageUrl: "/beard.svg",
     title: "Barba",
   },
   {
-    imageUrl: "/acabamento.svg",
+    imageUrl: "/finishing.svg",
     title: "Acabamento",
   },
   {
-    imageUrl: "/massagem.svg",
+    imageUrl: "/massage.svg",
     title: "Massagem",
   },
   {
-    imageUrl: "/sobrancelha.svg",
+    imageUrl: "/eyebrow.svg",
     title: "Sobrancelha",
   },
   {
-    imageUrl: "/hidratacao.svg",
+    imageUrl: "/hydration.svg",
     title: "Hidratação",
   },
 ]

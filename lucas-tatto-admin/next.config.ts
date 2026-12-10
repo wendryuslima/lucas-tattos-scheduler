@@ -1,6 +1,14 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return [
+      { source: "/agenda", destination: "/calendar" },
+      { source: "/agendamentos", destination: "/bookings" },
+      { source: "/clientes", destination: "/customers" },
+      { source: "/configuracoes", destination: "/settings" },
+    ]
+  },
   /* config options here */
   experimental: {
     agentFeedback: true,

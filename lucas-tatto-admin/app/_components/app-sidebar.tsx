@@ -62,23 +62,27 @@ export function AppSidebar({ user }: AppSidebarProps) {
           </p>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
-              {adminNavigation.map(({ title, href, icon: Icon }) => (
+              {adminNavigation.map(({ title, href, route, icon: Icon }) => (
                 <SidebarMenuItem
                   key={href}
                   className={
-                    pathname === href
+                    pathname === href || pathname === route
                       ? "before:absolute before:-left-4 before:top-1/2 before:h-4 before:w-0.5 before:-translate-y-1/2 before:rounded-r-sm before:bg-confirmed before:content-['']"
                       : undefined
                   }
                 >
                   <SidebarMenuButton
                     asChild
-                    isActive={pathname === href}
+                    isActive={pathname === href || pathname === route}
                     className="text-text-secondary data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-foreground h-11 gap-3 px-3 text-[13px]"
                   >
                     <Link
                       href={href}
-                      aria-current={pathname === href ? "page" : undefined}
+                      aria-current={
+                        pathname === href || pathname === route
+                          ? "page"
+                          : undefined
+                      }
                       onClick={() => setOpenMobile(false)}
                     >
                       <Icon aria-hidden="true" strokeWidth={1.6} />

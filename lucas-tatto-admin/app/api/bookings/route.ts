@@ -1,0 +1,55 @@
+import { auth, pool } from "@/app/_lib/auth"
+import { isValidDate, studioTimezone } from "@/app/_lib/calendar-date"
+import dayjs from "dayjs"
+import { headers } from "next/headers"
+
+export async function GET(request: Request) {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session) {
+    return Response.json({ error: "Acesso não autorizado." }, { status: 401 })
+  }
+
+  const params = new URL(request.url).searchParams
+  const start = params.get("inicio")
+  const end = params.get("fim")
+  if (
+    (start || end) &&
+    (!start ||
+      !end ||
+      !isValidDate(start) ||
+      !isValidDate(end) ||
+      dayjs.utc(end).diff(dayjs.utc(start), "day") < 1 ||
+      dayjs.utc(end).diff(dayjs.utc(start), "day") > 42)
+  ) {
+    return Response.json({ error: "Período inválido." }, { status: 400 })
+  }
+
+  try {
+    const result = await pool.query(
+      `
+      SELECT b."id", b."date" AT TIME ZONE 'UTC' AS "date",
+        slot."endsAt" AT TIME ZONE 'UTC' AS "endsAt", b."status",
+        customer."name" AS "customerName", customer."email" AS "customerEmail",
+        service."name" AS "serviceName", b."notes", b."cancellationReason"
+      FROM "Booking" b
+      JOIN "User" customer ON customer."id" = b."userId"
+      LEFT JOIN "AvailabilitySlot" slot ON slot."id" = b."slotId"
+      LEFT JOIN "BarbershopService" service ON service."id" = b."serviceId"
+      ${start && end ? `WHERE b."date" >= ($1::timestamptz AT TIME ZONE 'UTC') AND b."date" < ($2::timestamptz AT TIME ZONE 'UTC')` : ""}
+      ORDER BY b."date" ASC, b."id" ASC
+    `,
+      start && end
+        ? [
+            dayjs.tz(start, studioTimezone).toISOString(),
+            dayjs.tz(end, studioTimezone).toISOString(),
+          ]
+        : [],
+    )
+    return Response.json(result.rows)
+  } catch {
+    return Response.json(
+      { error: "Não foi possível carregar os agendamentos." },
+      { status: 500 },
+    )
+  }
+}
