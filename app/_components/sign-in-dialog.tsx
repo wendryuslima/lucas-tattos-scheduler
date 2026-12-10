@@ -1,10 +1,22 @@
+"use client"
+
+import { useState } from "react"
 import Image from "next/image"
 import { Button } from "./ui/button"
+import { ButtonLoading } from "./skeletons/button-loading"
 import { DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog"
 import { signIn } from "next-auth/react"
 
 const SigInDialog = () => {
-  const handleLoginWithGoogleClick = () => signIn("google")
+  const [isSigningIn, setIsSigningIn] = useState(false)
+  const handleLoginWithGoogleClick = async () => {
+    setIsSigningIn(true)
+    try {
+      await signIn("google")
+    } finally {
+      setIsSigningIn(false)
+    }
+  }
   return (
     <>
       <DialogHeader>
@@ -16,11 +28,18 @@ const SigInDialog = () => {
 
       <Button
         onClick={handleLoginWithGoogleClick}
+        disabled={isSigningIn}
         variant="outline"
         className="flex gap-2 font-bold"
       >
-        <Image src="/google.svg" width={18} height={18} alt="google" />
-        Google
+        {isSigningIn ? (
+          <ButtonLoading label="Entrando" />
+        ) : (
+          <>
+            <Image src="/google.svg" width={18} height={18} alt="" />
+            Google
+          </>
+        )}
       </Button>
     </>
   )

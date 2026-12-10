@@ -117,8 +117,8 @@ model Booking {
   id        String            @id @default(uuid())
   userId    String
   user      User              @relation("BookingCustomer", fields: [userId], references: [id], onDelete: Restrict)
-  serviceId String
-  service   BarbershopService @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  serviceId String?
+  service   BarbershopService? @relation(fields: [serviceId], references: [id], onDelete: Restrict)
 
   slotId String?
   slot   AvailabilitySlot? @relation(fields: [slotId], references: [id], onDelete: Restrict)

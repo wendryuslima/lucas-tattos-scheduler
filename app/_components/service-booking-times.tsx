@@ -1,4 +1,5 @@
 import { Button } from "./ui/button"
+import { ServiceBookingTimesSkeleton } from "./skeletons/service-booking-times-skeleton"
 
 interface ServiceBookingTimesProps {
   times: string[]
@@ -16,12 +17,12 @@ const ServiceBookingTimes = ({
   return (
     <div className="mb-5 flex gap-3 overflow-x-auto border-b border-solid pb-5 [&::-webkit-scrollbar]:hidden">
       {isLoading ? (
-        <p className="text-xs">Carregando horários...</p>
+        <ServiceBookingTimesSkeleton />
       ) : times.length > 0 ? (
         times.map((time) => (
           <Button
             key={time}
-            className="rounded-md"
+            className="h-10 w-[72px] shrink-0 rounded-md"
             onClick={() => onSelect(time)}
             variant={selectedTime === time ? "default" : "outline"}
           >

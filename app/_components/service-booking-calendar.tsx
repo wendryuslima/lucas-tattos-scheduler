@@ -11,30 +11,26 @@ const ServiceBookingCalendar = ({
   onSelect,
 }: ServiceBookingCalendarProps) => {
   return (
-    <div className="p-5">
-      <div className="md:calendar-container px-4 md:w-full">
-        <Calendar
-          mode="single"
-          selected={selectedDay}
-          fromDate={new Date()}
-          onSelect={onSelect}
-          styles={{
-            head_cell: { textTransform: "capitalize" },
-            cell: {
-              width: "auto",
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-            },
-            button: { width: "100%", height: "auto", padding: "10px" },
-            nav_button_previous: { width: "32px", height: "32px" },
-            nav_button_next: { width: "32px", height: "32px" },
-            caption: { textTransform: "capitalize" },
-          }}
-          locale={ptBR}
-          className="md:grid md:w-full md:grid-cols-7 md:gap-3 md:text-center"
-        />
-      </div>
+    <div className="py-5">
+      <Calendar
+        mode="single"
+        selected={selectedDay}
+        fromDate={new Date()}
+        onSelect={onSelect}
+        classNames={{
+          months: "w-full",
+          month: "w-full space-y-4",
+          caption_label: "text-sm font-medium capitalize",
+          head_row: "grid grid-cols-7",
+          head_cell:
+            "text-center text-xs font-normal text-muted-foreground capitalize",
+          row: "mt-2 grid grid-cols-7",
+          cell: "relative min-w-0 p-0 text-center text-sm focus-within:z-20",
+          day: "h-9 w-full rounded-md p-0 text-sm font-normal hover:bg-accent hover:text-accent-foreground",
+        }}
+        locale={ptBR}
+        className="w-full p-0"
+      />
     </div>
   )
 }

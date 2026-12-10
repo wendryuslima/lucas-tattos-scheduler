@@ -2,6 +2,7 @@
 
 import { AdminBreadcrumb } from "@/app/_components/admin-breadcrumb"
 import { AppSidebar } from "@/app/_components/app-sidebar"
+import { AdminShellSkeleton } from "@/app/_components/skeletons/admin-shell-skeleton"
 import { authClient } from "@/app/_lib/auth-client"
 import {
   SidebarInset,
@@ -15,7 +16,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const { data: session, isPending } = authClient.useSession()
 
   if (isPending) {
-    return <main className="min-h-screen bg-background" aria-busy="true" />
+    return <AdminShellSkeleton />
   }
 
   if (!session) {
@@ -25,7 +26,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
       <AppSidebar
-        user={{ name: session.user.name, email: session.user.email }}
+        user={{
+          name: session.user.name,
+          email: session.user.email,
+          image: session.user.image,
+        }}
       />
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-5 md:px-8">

@@ -14,6 +14,8 @@ import {
 } from "@/app/_lib/availability"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { AvailabilityFormSkeleton } from "@/app/_components/skeletons/availability-form-skeleton"
+import { ButtonLoading } from "@/app/_components/skeletons/button-loading"
 import {
   Select,
   SelectContent,
@@ -123,6 +125,10 @@ export function AvailabilityForm() {
     } finally {
       setIsSaving(false)
     }
+  }
+
+  if (isLoading) {
+    return <AvailabilityFormSkeleton />
   }
 
   return (
@@ -317,7 +323,7 @@ export function AvailabilityForm() {
           disabled={isLoading || isSaving}
           className="min-w-36"
         >
-          {isSaving ? "Salvando..." : "Salvar alterações"}
+          {isSaving ? <ButtonLoading label="Salvando" /> : "Salvar alterações"}
         </Button>
       </div>
     </form>

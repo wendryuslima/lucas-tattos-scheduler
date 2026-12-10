@@ -17,16 +17,20 @@ import {
 } from "@/components/ui/sidebar"
 import { LogOut } from "lucide-react"
 import Link from "next/link"
+import Image from "next/image"
+import { useState } from "react"
 import { usePathname } from "next/navigation"
 
 type AppSidebarProps = {
   user: {
     name: string
     email: string
+    image?: string | null
   }
 }
 
 export function AppSidebar({ user }: AppSidebarProps) {
+  const [failedImage, setFailedImage] = useState<string | null>(null)
   const pathname = usePathname()
   const { setOpenMobile } = useSidebar()
   const initials = user.name
@@ -101,10 +105,22 @@ export function AppSidebar({ user }: AppSidebarProps) {
       <SidebarFooter className="border-sidebar-border mx-4 border-t px-2 py-5">
         <div className="flex min-w-0 items-center gap-3">
           <span
-            className="bg-surface-secondary flex size-9 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-confirmed"
+            className="bg-surface-secondary flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-[10px] font-semibold text-confirmed"
             aria-hidden="true"
           >
-            {initials}
+            {user.image && user.image !== failedImage ? (
+              <Image
+                src={user.image}
+                alt=""
+                width={36}
+                height={36}
+                unoptimized
+                className="size-full object-cover"
+                onError={() => setFailedImage(user.image ?? null)}
+              />
+            ) : (
+              initials
+            )}
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-sidebar-foreground truncate text-xs font-semibold">
@@ -123,7 +139,7 @@ export function AppSidebar({ user }: AppSidebarProps) {
             type="submit"
             variant="ghost"
             size="sm"
-            className="text-text-secondary w-full justify-start"
+            className="mt-2 w-full cursor-pointer justify-start gap-2 text-muted-foreground hover:bg-hover hover:text-foreground"
           >
             <LogOut aria-hidden="true" className="size-4" />
             Sair da conta

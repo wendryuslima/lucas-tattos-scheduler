@@ -5,11 +5,12 @@ import dayjs from "dayjs"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { createBooking } from "../_actions/create-booking"
-import { getAvailableTimesForDate } from "../_actions/get-available-times"
+import { getAvailableTimesForDate } from "../_lib/fetch-available-times"
 import BookingSummary from "./booking-summary"
 import ServiceBookingCalendar from "./service-booking-calendar"
 import ServiceBookingTimes from "./service-booking-times"
 import { Button } from "./ui/button"
+import { ButtonLoading } from "./skeletons/button-loading"
 import {
   Sheet,
   SheetContent,
@@ -73,6 +74,7 @@ const ServiceBookingSheet = ({
   }
 
   const handleDateSelect = (date: Date | undefined) => {
+    setIsLoadingTimes(Boolean(date))
     setSelectedDay(date)
     setSelectedTime(undefined)
     setAvailableTimes([])
@@ -139,7 +141,11 @@ const ServiceBookingSheet = ({
                 onClick={handleCreateBooking}
                 disabled={isCreatingBooking}
               >
-                {isCreatingBooking ? "Criando..." : "Confirmar"}
+                {isCreatingBooking ? (
+                  <ButtonLoading label="Agendando" />
+                ) : (
+                  "Confirmar"
+                )}
               </Button>
             </SheetFooter>
           </>

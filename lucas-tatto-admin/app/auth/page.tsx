@@ -1,6 +1,7 @@
 "use client"
 
 import { GoogleSignIn } from "@/app/_components/google-sign-in"
+import { AuthSkeleton } from "@/app/_components/skeletons/auth-skeleton"
 import { authClient } from "@/app/_lib/auth-client"
 import { redirect } from "next/navigation"
 
@@ -8,7 +9,7 @@ export default function AuthPage() {
   const { data: session, isPending } = authClient.useSession()
 
   if (isPending) {
-    return <main className="min-h-screen bg-background" aria-busy="true" />
+    return <AuthSkeleton />
   }
 
   if (session) {

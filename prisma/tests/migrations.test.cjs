@@ -121,6 +121,37 @@ test("tattoo scheduling migrations on PostgreSQL", async (t) => {
       )
     }
 
+    await t.test("failed booking rolls back the newly created slot", () => {
+      rejected(
+        `BEGIN;
+        ${slot("rollback", "08:00", "09:00")}
+        INSERT INTO "Booking" ("id", "userId", "slotId", "date", "updatedAt")
+          VALUES ('failed', 'missing-user', 'rollback', '2030-01-10 08:00', NOW());
+        COMMIT;`,
+        "Booking_userId_fkey",
+      )
+      assert.equal(
+        query(
+          `SELECT count(*) FROM "AvailabilitySlot" WHERE "id" = 'rollback';`,
+        ),
+        "0",
+      )
+      query(`BEGIN;
+        ${slot("rollback", "08:00", "09:00")}
+        INSERT INTO "Booking" ("id", "userId", "slotId", "date", "updatedAt")
+          VALUES ('without-service', 'client', 'rollback', '2030-01-10 08:00', NOW());
+        COMMIT;`)
+      assert.equal(
+        query(
+          `SELECT count(*) FROM "Booking" WHERE "id" = 'without-service' AND "serviceId" IS NULL;`,
+        ),
+        "1",
+      )
+      query(
+        `DELETE FROM "Booking" WHERE "id" = 'without-service'; DELETE FROM "AvailabilitySlot" WHERE "id" = 'rollback';`,
+      )
+    })
+
     await t.test("stores the weekly availability with valid boundaries", () => {
       assert.equal(
         query(`SELECT "weekdays", "openingMinute", "closingMinute", "durationMinutes", "breakMinutes"

@@ -14,7 +14,8 @@ const Bookings = async () => {
 
   const confirmedBookings = await db.booking.findMany({
     where: {
-      userId: (session?.user as any).id,
+      userId: (session.user as { id: string }).id,
+      status: { not: "CANCELLED" },
       date: {
         gte: new Date(),
       },
@@ -33,7 +34,8 @@ const Bookings = async () => {
 
   const concluedBookings = await db.booking.findMany({
     where: {
-      userId: (session?.user as any).id,
+      userId: (session.user as { id: string }).id,
+      status: { not: "CANCELLED" },
       date: {
         lt: new Date(),
       },

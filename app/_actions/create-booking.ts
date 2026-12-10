@@ -13,7 +13,7 @@ import { revalidatePath } from "next/cache"
 import { getServerSession } from "next-auth"
 
 interface CreateBookingParams {
-  serviceId: string
+  serviceId?: string
   dateKey: string
   time: string
 }
@@ -89,10 +89,19 @@ export const createBooking = async (params: CreateBookingParams) => {
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     )
-  } catch {
-    throw new Error("Este horário não está mais disponível")
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("disponível"))
+      throw error
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      ["P2002", "P2004", "P2034"].includes(error.code)
+    ) {
+      throw new Error("Este horário não está mais disponível")
+    }
+    throw new Error("Não foi possível criar o agendamento. Tente novamente.")
   }
 
+  revalidatePath("/")
   revalidatePath("/barbershop/[id]", "page")
   revalidatePath("/bookings")
 }
