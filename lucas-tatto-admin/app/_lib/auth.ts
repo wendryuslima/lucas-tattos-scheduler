@@ -4,7 +4,7 @@ import { Pool } from "pg"
 
 const globalForAuth = globalThis as typeof globalThis & { authPool?: Pool }
 
-const pool =
+export const pool =
   globalForAuth.authPool ??
   new Pool({ connectionString: process.env.DATABASE_URL })
 

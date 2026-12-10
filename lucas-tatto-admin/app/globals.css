@@ -36,6 +36,15 @@
   --color-surface-secondary: oklch(var(--surface-secondary));
   --color-hover: oklch(var(--hover));
   --color-border: oklch(var(--border));
+  --color-input: oklch(var(--border));
+  --color-ring: oklch(var(--confirmed));
+  --color-destructive: oklch(var(--cancelled));
+  --color-muted: oklch(var(--hover));
+  --color-muted-foreground: oklch(var(--text-secondary));
+  --color-accent: oklch(var(--hover));
+  --color-accent-foreground: oklch(var(--foreground));
+  --color-popover: oklch(var(--panel));
+  --color-popover-foreground: oklch(var(--foreground));
   --color-text-secondary: oklch(var(--text-secondary));
   --color-text-subtle: oklch(var(--text-subtle));
   --color-primary: oklch(var(--primary));

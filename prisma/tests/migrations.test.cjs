@@ -121,6 +121,34 @@ test("tattoo scheduling migrations on PostgreSQL", async (t) => {
       )
     }
 
+    await t.test("stores the weekly availability with valid boundaries", () => {
+      assert.equal(
+        query(`SELECT "weekdays", "openingMinute", "closingMinute", "durationMinutes", "breakMinutes"
+          FROM "AvailabilitySettings" WHERE "id" = 'studio';`),
+        "{1,2,3,4,5,6}|600|1140|120|30",
+      )
+      rejected(
+        `UPDATE "AvailabilitySettings" SET "openingMinute" = 1140
+          WHERE "id" = 'studio';`,
+        "AvailabilitySettings_window_check",
+      )
+      assert.equal(
+        query(`UPDATE "AvailabilitySettings"
+          SET "closingMinute" = 660, "breakMinutes" = 0
+          WHERE "id" = 'studio'
+          RETURNING "openingMinute", "closingMinute", "durationMinutes";`),
+        "600|660|120",
+      )
+      query(`UPDATE "AvailabilitySettings"
+        SET "closingMinute" = 1140, "breakMinutes" = 30
+        WHERE "id" = 'studio';`)
+      rejected(
+        `UPDATE "AvailabilitySettings" SET "weekdays" = ARRAY[8]
+          WHERE "id" = 'studio';`,
+        "AvailabilitySettings_weekdays_check",
+      )
+    })
+
     await t.test(
       "preserves legacy reservations without inventing duration or completion",
       () => {
@@ -151,6 +179,17 @@ test("tattoo scheduling migrations on PostgreSQL", async (t) => {
         )
       },
     )
+
+    await t.test("retired intervals allow a different session duration", () => {
+      query(slot("old-duration", "16:00", "18:00"))
+      rejected(
+        slot("new-duration", "16:00", "17:00"),
+        "AvailabilitySlot_no_overlap",
+      )
+      query(`UPDATE "AvailabilitySlot" SET "retiredAt" = NOW()
+        WHERE "id" = 'old-duration';`)
+      query(slot("new-duration", "16:00", "17:00"))
+    })
 
     await t.test(
       "only one concurrent reservation can occupy a slot",

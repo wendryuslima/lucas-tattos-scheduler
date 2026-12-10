@@ -95,11 +95,22 @@ model AvailabilitySlot {
   startsAt  DateTime
   endsAt    DateTime
   blockedAt DateTime?
+  retiredAt DateTime?
   bookings  Booking[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
   @@index([startsAt])
+}
+
+model AvailabilitySettings {
+  id              String   @id @default("studio")
+  weekdays        Int[]    @default([1, 2, 3, 4, 5, 6])
+  openingMinute   Int      @default(600)
+  closingMinute   Int      @default(1140)
+  durationMinutes Int      @default(120)
+  breakMinutes    Int      @default(30)
+  updatedAt       DateTime @default(now()) @updatedAt
 }
 
 model Booking {

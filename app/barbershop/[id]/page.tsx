@@ -7,6 +7,7 @@ import { Button } from "@/app/_components/ui/button"
 import { Card, CardContent } from "@/app/_components/ui/card"
 import { Sheet, SheetTrigger } from "@/app/_components/ui/sheet"
 import { db } from "@/app/_lib/prisma"
+import { formatMinute, getAvailabilitySettings } from "@/app/_lib/availability"
 import { ChevronLeftIcon, MapPinIcon, MenuIcon, StarIcon } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -19,28 +20,24 @@ interface BarbershopPageProps {
   }
 }
 
-const DAY_LIST = [
+const weekdayNames = [
   "Segunda-feira",
-  "9:00 - 18:00",
   "Terça-feira",
-  "9:00 - 18:00",
   "Quarta-feira",
-  "9:00 - 18:00",
   "Quinta-feira",
-  "9:00 - 18:00",
   "Sexta-feira",
-  "9:00 - 18:00",
   "Sábado",
-  "9:00 - 18:00",
   "Domingo",
-  "Fechado",
 ]
 
 const BarbershopPage = async ({ params }: BarbershopPageProps) => {
-  const dayPairs = []
-  for (let i = 0; i < DAY_LIST.length; i += 2) {
-    dayPairs.push([DAY_LIST[i], DAY_LIST[i + 1]])
-  }
+  const availability = await getAvailabilitySettings()
+  const dayPairs = weekdayNames.map((name, index) => [
+    name,
+    availability.weekdays.includes(index + 1)
+      ? `${formatMinute(availability.openingMinute)} - ${formatMinute(availability.closingMinute)}`
+      : "Fechado",
+  ])
 
   const barbershop = await db.barbershop.findUnique({
     where: {
