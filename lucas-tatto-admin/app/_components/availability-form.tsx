@@ -1,5 +1,6 @@
 "use client"
 
+import { saveAvailability } from "@/app/_actions/save-availability"
 import {
   breakOptions,
   calculateTimes,
@@ -106,13 +107,8 @@ export function AvailabilityForm() {
     setIsSaving(true)
     setMessage("")
     try {
-      const response = await fetch("/api/availability", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings),
-      })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.error)
+      const result = await saveAvailability(settings)
+      if ("error" in result) throw new Error(result.error)
       setMessage("Disponibilidade salva.")
       setHasError(false)
     } catch (error) {

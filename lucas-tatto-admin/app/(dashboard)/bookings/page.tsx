@@ -1,7 +1,7 @@
-import { BookingsCalendar } from "@/app/_components/bookings-calendar/bookings-calendar"
+import { BookingsList } from "@/app/_components/bookings-list/bookings-list"
 import { Suspense } from "react"
 
-export default function AgendamentosPage() {
+export default function BookingsPage() {
   return (
     <main className="w-full min-w-0 flex-1 px-6 py-10 md:px-12 md:py-14">
       <h1>Agendamentos</h1>
@@ -11,11 +11,11 @@ export default function AgendamentosPage() {
       <Suspense
         fallback={
           <p className="text-text-secondary mt-8 text-sm">
-            Carregando agenda...
+            Carregando agendamentos...
           </p>
         }
       >
-        <BookingsCalendar />
+        <BookingsList />
       </Suspense>
     </main>
   )

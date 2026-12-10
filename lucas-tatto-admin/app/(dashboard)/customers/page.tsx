@@ -1,4 +1,4 @@
-export default function ClientesPage() {
+export default function CustomersPage() {
   return (
     <main className="w-full flex-1 px-6 py-10 md:px-12 md:py-14">
       <h1>Clientes</h1>

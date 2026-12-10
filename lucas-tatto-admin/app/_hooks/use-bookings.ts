@@ -1,8 +1,12 @@
 import type { Booking } from "@/app/_types/booking"
 import { useEffect, useState } from "react"
 
-export function useBookings(start: string, end: string) {
-  const rangeKey = `${start}/${end}`
+export function useBookings(
+  start?: string,
+  end?: string,
+  status?: Booking["status"],
+) {
+  const rangeKey = `${start ?? ""}/${end ?? ""}/${status ?? ""}`
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<{
     key: string
@@ -17,7 +21,12 @@ export function useBookings(start: string, end: string) {
     const controller = new AbortController()
     async function loadBookings() {
       try {
-        const params = new URLSearchParams({ inicio: start, fim: end })
+        const params = new URLSearchParams()
+        if (start && end) {
+          params.set("inicio", start)
+          params.set("fim", end)
+        }
+        if (status) params.set("status", status)
         const response = await fetch(`/api/bookings?${params}`, {
           cache: "no-store",
           signal: controller.signal,
@@ -33,7 +42,7 @@ export function useBookings(start: string, end: string) {
     }
     loadBookings()
     return () => controller.abort()
-  }, [start, end, rangeKey, attempt])
+  }, [start, end, status, rangeKey, attempt])
 
   return {
     bookings: isLoading ? [] : result.bookings,

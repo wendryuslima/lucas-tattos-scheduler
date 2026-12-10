@@ -1,6 +1,6 @@
 import { AvailabilityForm } from "@/app/_components/availability-form"
 
-export default function ConfiguracoesPage() {
+export default function SettingsPage() {
   return (
     <main className="w-full flex-1 px-6 py-10 md:px-12 md:py-14">
       <h1>Configurações</h1>

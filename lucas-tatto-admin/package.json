@@ -6,7 +6,8 @@
     "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start -p 3001",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "bun test tests"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.3",
@@ -19,6 +20,7 @@
     "pg": "^8.23.1",
     "radix-ui": "^1.8.4",
     "react": "19.3.1",
+    "react-day-picker": "^9",
     "react-dom": "19.3.1",
     "tailwind-merge": "^3.7.3"
   },

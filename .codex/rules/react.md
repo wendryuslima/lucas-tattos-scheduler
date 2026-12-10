@@ -20,6 +20,16 @@
 - Páginas protegidas devem redirecionar para `/auth` caso o usuário não esteja logado.
 - A página de login (`/auth`) deve redirecionar para `/` caso o usuário já esteja logado.
 
+## Server Actions e acesso a dados
+
+- No projeto da raiz e no `lucas-tatto-admin`, use Server Actions para mutações internas da interface, seguindo o padrão de `app/_actions`.
+- Crie as actions em arquivos TypeScript com nomes em kebab-case e a diretiva `"use server"`. Importe a função no componente em vez de criar um Route Handler com `POST`, `PUT`, `PATCH` ou `DELETE` e chamá-lo por `fetch` apenas para essa operação interna.
+- Confira sessão e permissões aplicáveis dentro de cada action, antes de acessar ou alterar dados protegidos. A verificação de sessão na interface não substitui a autorização no servidor.
+- Valide os argumentos no servidor mesmo quando houver tipagem TypeScript e validação no formulário. Retorne erros esperados de forma serializável e preserve os estados de carregamento, sucesso e erro da interface.
+- Para leituras, prefira consultas no servidor quando adequadas à página. Mantenha Route Handlers `GET` quando a interface precisar buscar dados pelo cliente, como filtros e navegação do calendário; não converta toda leitura em Server Action automaticamente.
+- Mantenha Route Handlers necessários para autenticação, webhooks, integrações e APIs com consumidores externos.
+- Após uma mutação, revalide os caminhos ou dados afetados quando houver cache que precise ser atualizado.
+
 ## Imagens
 
 - **SEMPRE** use o componente `Image` do Next para renderizar imagens.

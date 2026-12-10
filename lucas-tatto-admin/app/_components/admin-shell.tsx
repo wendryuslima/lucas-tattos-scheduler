@@ -32,7 +32,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           image: session.user.image,
         }}
       />
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-5 md:px-8">
           <SidebarTrigger
             aria-label="Abrir ou fechar navegação"
