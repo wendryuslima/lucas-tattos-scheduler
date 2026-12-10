@@ -3,7 +3,6 @@ import {
   ClipboardList,
   LayoutGrid,
   Settings2,
-  UsersRound,
 } from "lucide-react"
 
 export const adminNavigation = [
@@ -15,12 +14,7 @@ export const adminNavigation = [
     route: "/bookings",
     icon: ClipboardList,
   },
-  {
-    title: "Clientes",
-    href: "/clientes",
-    route: "/customers",
-    icon: UsersRound,
-  },
+
   {
     title: "Configurações",
     href: "/configuracoes",

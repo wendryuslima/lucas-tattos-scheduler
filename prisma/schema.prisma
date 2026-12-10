@@ -125,6 +125,7 @@ model Booking {
 
   date               DateTime
   status             BookingStatus @default(CONFIRMED)
+  completedAt        DateTime?
   notes              String?
   cancelledAt        DateTime?
   cancelledById      String?
@@ -136,5 +137,7 @@ model Booking {
   @@index([slotId])
   @@index([userId, status, date])
   @@index([status, date])
+  @@index([date])
+  @@index([status, completedAt])
   @@index([cancelledById])
 }

@@ -34,3 +34,29 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Visão geral
+
+A página inicial consulta `GET /api/overview`, protegido pela sessão do Admin.
+O projeto representa um único estúdio, sem campo de tenant. As consultas reutilizam
+o pool PostgreSQL existente e usam o fuso `America/Sao_Paulo`, com início inclusivo
+e fim exclusivo.
+
+- Agendamentos do mês: contagem por `Booking.date`, incluindo todos os status.
+- Atendimentos concluídos: contagem de `COMPLETED` por `Booking.completedAt`.
+- Agenda de hoje: horários de `Booking.date`, ordenados por data e identificador.
+
+Antes de disponibilizar a página, aplique as migrações pelo fluxo do projeto
+(`npx prisma migrate deploy` na raiz). A migração
+`20261210120000_add_booking_completion_date` adiciona o campo e os índices.
+Um trigger registra a data quando o atendimento entra em `COMPLETED`, preserva
+essa data em outras edições e a limpa quando o atendimento sai desse status.
+Uma data efetiva informada explicitamente é preservada.
+
+Atendimentos já concluídos antes da migração permanecem sem data. Eles não entram
+na contagem mensal, e a interface sinaliza essa limitação. Não há preenchimento
+automático usando `date` ou `updatedAt`.
+
+Validação: `bun test tests` no Admin e `npm run test:db` na raiz. Os testes de
+banco exigem Docker ativo e criam PostgreSQL descartável, sem acessar o banco
+configurado na aplicação.
