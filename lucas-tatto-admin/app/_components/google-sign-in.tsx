@@ -5,11 +5,18 @@ import { ButtonLoading } from "@/app/_components/skeletons/button-loading"
 import { signInWithGoogle } from "@/app/_actions/sign-in"
 import { Button } from "@/components/ui/button"
 import Image from "next/image"
+import styles from "./auth-shell.module.css"
 
 function SubmitButton() {
   const { pending } = useFormStatus()
   return (
-    <Button className="w-full" size="lg" type="submit" disabled={pending}>
+    <Button
+      className={styles.googleButton}
+      size="lg"
+      type="submit"
+      disabled={pending}
+      aria-busy={pending}
+    >
       {pending ? (
         <ButtonLoading label="Entrando" />
       ) : (
