@@ -1,4 +1,5 @@
 import type { Booking } from "@/app/_types/booking"
+import { fetchWithSession } from "@/app/_lib/fetch-with-session"
 import { useEffect, useState } from "react"
 
 export function useBookings(
@@ -27,7 +28,7 @@ export function useBookings(
           params.set("fim", end)
         }
         if (status) params.set("status", status)
-        const response = await fetch(`/api/bookings?${params}`, {
+        const response = await fetchWithSession(`/api/bookings?${params}`, {
           cache: "no-store",
           signal: controller.signal,
         })

@@ -1,5 +1,9 @@
 import { bookingStatuses } from "@/app/_constants/booking-status"
-import { dateMask, studioTimezone } from "@/app/_lib/calendar-date"
+import {
+  dateMask,
+  studioTimezone,
+  toCalendarDate,
+} from "@/app/_lib/calendar-date"
 import type { Booking } from "@/app/_types/booking"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
@@ -29,11 +33,9 @@ type Props = {
 
 export function BookingFilters({ date, status, disabled, onChange }: Props) {
   const [calendarOpen, setCalendarOpen] = useState(false)
-  // Calendar uses local Date values; the URL stores a calendar day, not an instant.
-  const selected = date ? new Date(`${date}T12:00:00`) : undefined
-  const today = new Date(
-    `${dayjs().tz(studioTimezone).format(dateMask)}T12:00:00`,
-  )
+
+  const selected = date ? toCalendarDate(date) : undefined
+  const today = toCalendarDate(dayjs().tz(studioTimezone).format(dateMask))
 
   return (
     <div className="flex flex-col flex-wrap gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">

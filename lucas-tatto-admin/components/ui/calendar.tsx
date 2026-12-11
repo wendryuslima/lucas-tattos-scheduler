@@ -12,6 +12,7 @@ import {
   getDefaultClassNames,
   type DayButton,
 } from "react-day-picker"
+import { ptBR } from "react-day-picker/locale"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 
@@ -21,6 +22,8 @@ function Calendar({
   showOutsideDays = true,
   captionLayout = "label",
   buttonVariant = "ghost",
+  locale = ptBR,
+  weekStartsOn = 1,
   formatters,
   components,
   ...props
@@ -39,9 +42,11 @@ function Calendar({
         className,
       )}
       captionLayout={captionLayout}
+      locale={locale}
+      weekStartsOn={weekStartsOn}
       formatters={{
         formatMonthDropdown: (date) =>
-          date.toLocaleString("default", { month: "short" }),
+          date.toLocaleString(locale?.code, { month: "short" }),
         ...formatters,
       }}
       classNames={{

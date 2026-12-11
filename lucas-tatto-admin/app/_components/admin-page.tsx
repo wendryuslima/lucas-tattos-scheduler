@@ -1,14 +1,19 @@
-"use client"
-
 import { AdminPageSkeleton } from "@/app/_components/skeletons/admin-shell-skeleton"
-import { authClient } from "@/app/_lib/auth-client"
+import { auth } from "@/app/_lib/auth"
+import { headers } from "next/headers"
 import { redirect } from "next/navigation"
-import type { ReactNode } from "react"
+import { Suspense, type ReactNode } from "react"
 
 export function AdminPage({ children }: { children: ReactNode }) {
-  const { data: session, isPending } = authClient.useSession()
+  return (
+    <Suspense fallback={<AdminPageSkeleton />}>
+      <AuthenticatedPage>{children}</AuthenticatedPage>
+    </Suspense>
+  )
+}
 
-  if (isPending) return <AdminPageSkeleton />
+async function AuthenticatedPage({ children }: { children: ReactNode }) {
+  const session = await auth.api.getSession({ headers: await headers() })
   if (!session) redirect("/auth")
 
   return children

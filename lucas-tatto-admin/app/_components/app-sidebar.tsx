@@ -1,8 +1,7 @@
 "use client"
 
-import { signOut } from "@/app/_actions/sign-out"
+import { SignOutButton } from "@/app/_components/sign-out-button"
 import { adminNavigation } from "@/app/_constants/admin-navigation"
-import { Button } from "@/components/ui/button"
 import {
   Sidebar,
   SidebarContent,
@@ -15,7 +14,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { LogOut } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
 import { useState } from "react"
@@ -138,17 +136,7 @@ export function AppSidebar({ user }: AppSidebarProps) {
             </p>
           </div>
         </div>
-        <form action={signOut}>
-          <Button
-            type="submit"
-            variant="ghost"
-            size="sm"
-            className="mt-2 w-full cursor-pointer justify-start gap-2 text-muted-foreground hover:bg-hover hover:text-foreground"
-          >
-            <LogOut aria-hidden="true" className="size-4" />
-            Sair da conta
-          </Button>
-        </form>
+        <SignOutButton />
       </SidebarFooter>
     </Sidebar>
   )

@@ -1,4 +1,5 @@
 import type { Overview } from "@/app/_types/overview"
+import { fetchWithSession } from "@/app/_lib/fetch-with-session"
 import { useEffect, useState } from "react"
 
 export function useOverview() {
@@ -13,7 +14,7 @@ export function useOverview() {
     const controller = new AbortController()
     async function loadOverview() {
       try {
-        const response = await fetch("/api/overview", {
+        const response = await fetchWithSession("/api/overview", {
           cache: "no-store",
           signal: controller.signal,
         })

@@ -1,11 +1,17 @@
-import { dateMask, isValidDate } from "@/app/_lib/calendar-date"
+import { dateMask, toCalendarDate } from "@/app/_lib/calendar-date"
 import type { CalendarView } from "@/app/_types/booking"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Calendar } from "@/components/ui/calendar"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { ToggleGroup } from "@/components/ui/toggle-group"
 import { ToggleGroupItem } from "@/components/ui/toggle-group-item"
-import type { Dayjs } from "dayjs"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import dayjs, { type Dayjs } from "dayjs"
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react"
+import { useState } from "react"
 
 type Props = {
   view: CalendarView
@@ -15,6 +21,8 @@ type Props = {
 }
 
 export function CalendarControls({ view, selected, today, navigate }: Props) {
+  const [calendarOpen, setCalendarOpen] = useState(false)
+  const selectedDate = toCalendarDate(selected.format(dateMask))
   const unit = view === "mes" ? "month" : view === "semana" ? "week" : "day"
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
@@ -46,16 +54,35 @@ export function CalendarControls({ view, selected, today, navigate }: Props) {
         >
           Hoje
         </Button>
-        <Input
-          aria-label="Escolher data"
-          type="date"
-          value={selected.format(dateMask)}
-          onChange={(event) => {
-            if (isValidDate(event.target.value))
-              navigate(view, event.target.value)
-          }}
-          className="h-9 w-0 min-w-0 flex-1 sm:w-auto sm:flex-none"
-        />
+        <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              aria-label={`Escolher data: ${selected.format("DD/MM/YYYY")}`}
+              className="h-9 min-w-0 flex-1 sm:flex-none"
+            >
+              <CalendarDays aria-hidden="true" className="size-4" />
+              {selected.format("DD/MM/YYYY")}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent
+            align="end"
+            className="w-auto max-w-[calc(100vw-2rem)] p-0"
+          >
+            <Calendar
+              mode="single"
+              required
+              selected={selectedDate}
+              defaultMonth={selectedDate}
+              today={toCalendarDate(today)}
+              autoFocus
+              onSelect={(date) => {
+                navigate(view, dayjs(date).format(dateMask))
+                setCalendarOpen(false)
+              }}
+            />
+          </PopoverContent>
+        </Popover>
         <Button
           variant="outline"
           size="icon"

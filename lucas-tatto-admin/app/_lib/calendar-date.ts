@@ -11,6 +11,10 @@ dayjs.extend(timezone)
 export const studioTimezone = "America/Sao_Paulo"
 export { dateMask } from "@/app/_lib/helpers/date-masks"
 
+export function toCalendarDate(value: string) {
+  return new Date(`${value}T12:00:00`)
+}
+
 export function isValidDate(value: string | null): value is string {
   return Boolean(
     value &&

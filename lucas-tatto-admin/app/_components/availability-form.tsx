@@ -1,6 +1,7 @@
 "use client"
 
 import { saveAvailability } from "@/app/_actions/save-availability"
+import { fetchWithSession } from "@/app/_lib/fetch-with-session"
 import {
   breakOptions,
   calculateTimes,
@@ -55,7 +56,9 @@ export function AvailabilityForm() {
 
     async function loadAvailability() {
       try {
-        const response = await fetch("/api/availability", { cache: "no-store" })
+        const response = await fetchWithSession("/api/availability", {
+          cache: "no-store",
+        })
         const data = await response.json()
         if (!response.ok) throw new Error(data.error)
         if (isActive && isAvailabilitySettings(data)) setDraft(toDraft(data))
