@@ -238,13 +238,13 @@ export default function BookingForm({
             </div>
             <div className="min-w-0 space-y-2">
               <Label htmlFor={`${prefix}-time`}>Horário</Label>
-              <div className="relative">
+              <div className="relative min-w-0">
                 <Input
                   id={`${prefix}-time`}
                   name="time"
                   type="time"
                   step="60"
-                  className="relative pr-10 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:h-4 [&::-webkit-calendar-picker-indicator]:w-4 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0"
+                  className="relative box-border block min-w-0 max-w-full appearance-none pr-10 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:h-4 [&::-webkit-calendar-picker-indicator]:w-4 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0"
                   aria-describedby={`${prefix}-timezone`}
                   required
                 />
