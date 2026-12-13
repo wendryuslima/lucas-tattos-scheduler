@@ -1,4 +1,3 @@
-import { bookingStatuses } from "@/app/_constants/booking-status"
 import { formatStudioDate } from "@/app/_lib/calendar-date"
 import { timeMask } from "@/app/_lib/helpers/date-masks"
 import type { Booking } from "@/app/_types/booking"
@@ -11,16 +10,15 @@ export function BookingCalendarItem({
   booking: Booking
   onSelect: () => void
 }) {
-  const status = bookingStatuses[booking.status]
   return (
     <li>
       <Button
         variant="ghost"
-        className={`h-auto w-full justify-start whitespace-normal rounded-sm border-l-2 p-2 text-left ${status.border} ${status.background}`}
+        className="h-auto w-full justify-start whitespace-normal rounded-sm border-l-2 border-yellow-400 bg-yellow-400/10 p-2 text-left"
         onClick={onSelect}
       >
         <span className="min-w-0">
-          <span className={`block text-xs ${status.color}`}>
+          <span className="block text-xs text-yellow-400">
             {formatStudioDate(booking.date, timeMask)}
           </span>
           <span className="mt-2 block truncate text-xs font-semibold">

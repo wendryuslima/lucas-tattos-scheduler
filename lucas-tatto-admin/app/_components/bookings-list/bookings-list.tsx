@@ -10,13 +10,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import dayjs from "dayjs"
 
 export function BookingsList() {
-  const { date, status, isPending, updateFilter } = useBookingFilters()
+  const { date, isPending, updateFilter } = useBookingFilters()
   const end = date ? dayjs.utc(date).add(1, "day").format(dateMask) : undefined
-  const { bookings, isLoading, hasError, retry } = useBookings(
-    date,
-    end,
-    status,
-  )
+  const { bookings, isLoading, hasError, retry } = useBookings(date, end)
   const loading = isPending || isLoading
 
   return (
@@ -27,7 +23,6 @@ export function BookingsList() {
     >
       <BookingFilters
         date={date}
-        status={status}
         disabled={isPending}
         onChange={updateFilter}
       />
@@ -54,7 +49,7 @@ export function BookingsList() {
           <div className="rounded-lg border border-border bg-panel p-6">
             <h2 className="text-base">Nenhum agendamento encontrado</h2>
             <p className="text-text-secondary mt-2 text-sm">
-              {date || status
+              {date
                 ? "Altere ou remova os filtros para consultar outros agendamentos."
                 : "Os agendamentos aparecerão aqui quando forem realizados."}
             </p>

@@ -1,4 +1,3 @@
-import { BookingStatusBadge } from "@/app/_components/bookings-list/booking-status-badge"
 import { formatStudioDate } from "@/app/_lib/calendar-date"
 import { timeMask } from "@/app/_lib/helpers/date-masks"
 import type { Booking } from "@/app/_types/booking"
@@ -19,20 +18,17 @@ export function BookingResults({ bookings }: { bookings: Booking[] }) {
           <caption className="sr-only">Agendamentos do estúdio</caption>
           <TableHeader>
             <TableRow>
-              <TableHead scope="col" className="w-[23%]">
+              <TableHead scope="col" className="w-[30%]">
                 Cliente
               </TableHead>
-              <TableHead scope="col" className="w-[28%]">
+              <TableHead scope="col" className="w-[35%]">
                 E-mail
               </TableHead>
-              <TableHead scope="col" className="w-[16%]">
+              <TableHead scope="col" className="w-[20%]">
                 Data
               </TableHead>
-              <TableHead scope="col" className="w-[12%]">
+              <TableHead scope="col" className="w-[15%]">
                 Horário
-              </TableHead>
-              <TableHead scope="col" className="w-[21%]">
-                Status
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -52,9 +48,6 @@ export function BookingResults({ bookings }: { bookings: Booking[] }) {
                 </TableCell>
                 <TableCell>
                   {formatStudioDate(booking.date, timeMask)}
-                </TableCell>
-                <TableCell>
-                  <BookingStatusBadge status={booking.status} />
                 </TableCell>
               </TableRow>
             ))}
@@ -78,7 +71,6 @@ export function BookingResults({ bookings }: { bookings: Booking[] }) {
                 {formatStudioDate(booking.date, "DD/MM/YYYY")} às{" "}
                 {formatStudioDate(booking.date, timeMask)}
               </time>
-              <BookingStatusBadge status={booking.status} />
             </div>
           </li>
         ))}

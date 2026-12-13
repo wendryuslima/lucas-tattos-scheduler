@@ -2,12 +2,8 @@ import type { Booking } from "@/app/_types/booking"
 import { fetchWithSession } from "@/app/_lib/fetch-with-session"
 import { useEffect, useState } from "react"
 
-export function useBookings(
-  start?: string,
-  end?: string,
-  status?: Booking["status"],
-) {
-  const rangeKey = `${start ?? ""}/${end ?? ""}/${status ?? ""}`
+export function useBookings(start?: string, end?: string) {
+  const rangeKey = `${start ?? ""}/${end ?? ""}`
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<{
     key: string
@@ -27,7 +23,6 @@ export function useBookings(
           params.set("inicio", start)
           params.set("fim", end)
         }
-        if (status) params.set("status", status)
         const response = await fetchWithSession(`/api/bookings?${params}`, {
           cache: "no-store",
           signal: controller.signal,
@@ -43,7 +38,7 @@ export function useBookings(
     }
     loadBookings()
     return () => controller.abort()
-  }, [start, end, status, rangeKey, attempt])
+  }, [start, end, rangeKey, attempt])
 
   return {
     bookings: isLoading ? [] : result.bookings,

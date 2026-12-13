@@ -1,6 +1,5 @@
 "use client"
 
-import { BookingStatusLegend } from "@/app/_components/bookings-calendar/booking-status-legend"
 import { CalendarControls } from "@/app/_components/bookings-calendar/calendar-controls"
 import { CalendarDay } from "@/app/_components/bookings-calendar/calendar-day"
 import { CalendarGrid } from "@/app/_components/bookings-calendar/calendar-grid"
@@ -90,7 +89,6 @@ export function BookingsCalendar() {
           </>
         )}
       </div>
-      <BookingStatusLegend />
     </section>
   )
 }

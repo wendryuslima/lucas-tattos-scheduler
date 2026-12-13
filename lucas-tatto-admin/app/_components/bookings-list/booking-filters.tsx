@@ -1,10 +1,8 @@
-import { bookingStatuses } from "@/app/_constants/booking-status"
 import {
   dateMask,
   studioTimezone,
   toCalendarDate,
 } from "@/app/_lib/calendar-date"
-import type { Booking } from "@/app/_types/booking"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -12,13 +10,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import dayjs from "dayjs"
 import { CalendarDays, X } from "lucide-react"
 import { useState } from "react"
@@ -26,12 +17,11 @@ import { ptBR } from "react-day-picker/locale"
 
 type Props = {
   date?: string
-  status?: Booking["status"]
   disabled: boolean
-  onChange: (key: "data" | "status", value?: string) => void
+  onChange: (key: "data", value?: string) => void
 }
 
-export function BookingFilters({ date, status, disabled, onChange }: Props) {
+export function BookingFilters({ date, disabled, onChange }: Props) {
   const [calendarOpen, setCalendarOpen] = useState(false)
 
   const selected = date ? toCalendarDate(date) : undefined
@@ -90,33 +80,6 @@ export function BookingFilters({ date, status, disabled, onChange }: Props) {
             </Button>
           )}
         </div>
-      </div>
-      <div className="w-full space-y-2 sm:w-56">
-        <label htmlFor="booking-status" className="text-text-secondary text-sm">
-          Status
-        </label>
-        <Select
-          value={status ?? "all"}
-          disabled={disabled}
-          onValueChange={(value) =>
-            onChange("status", value === "all" ? undefined : value)
-          }
-        >
-          <SelectTrigger
-            id="booking-status"
-            className="h-10 w-full bg-panel data-[size=default]:h-10"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent position="popper" align="start">
-            <SelectItem value="all">Todos os status</SelectItem>
-            {Object.entries(bookingStatuses).map(([value, { label }]) => (
-              <SelectItem key={value} value={value}>
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       </div>
     </div>
   )

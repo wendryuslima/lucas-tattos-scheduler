@@ -7,7 +7,6 @@ import { test } from "node:test"
 import { setTimeout as delay } from "node:timers/promises"
 import {
   monthBookingsQuery,
-  monthCompletedQuery,
   todayBookingsQuery,
 } from "../app/_lib/overview-queries"
 
@@ -126,14 +125,8 @@ test(
       )
 
       const month = ["2026-12-01T03:00:00Z", "2027-01-01T03:00:00Z"]
-      assert.deepEqual(rows(monthCompletedQuery, month), [
-        { count: 0, undatedCount: 1 },
-      ])
       query(`DELETE FROM "Booking"`)
       assert.deepEqual(rows(monthBookingsQuery, month), [{ count: 0 }])
-      assert.deepEqual(rows(monthCompletedQuery, month), [
-        { count: 0, undatedCount: 0 },
-      ])
       assert.deepEqual(rows(todayBookingsQuery, month), [])
 
       insertBooking("before-month", "2026-12-01 02:59:59.999")
@@ -170,9 +163,6 @@ test(
       SELECT 'bulk-' || number, 'client', '2026-12-15 12:00'::timestamp, CURRENT_TIMESTAMP
       FROM generate_series(1, 150) number;`)
       assert.deepEqual(rows(monthBookingsQuery, month), [{ count: 156 }])
-      assert.deepEqual(rows(monthCompletedQuery, month), [
-        { count: 2, undatedCount: 0 },
-      ])
 
       insertBooking("before-day", "2026-12-10 02:59:59.999")
       insertBooking("day-start", "2026-12-10 03:00")
@@ -194,8 +184,8 @@ test(
         ],
       )
       assert.deepEqual(
-        [...new Set(today.map((booking) => booking.status))].sort(),
-        ["CANCELLED", "COMPLETED", "CONFIRMED", "NO_SHOW"],
+        today.every((booking) => !("status" in booking)),
+        true,
       )
 
       query(

@@ -9,10 +9,7 @@ export function OverviewSkeleton() {
     >
       <span className="sr-only">Carregando indicadores e agenda...</span>
       <Skeleton className="h-5 w-60 max-w-full" />
-      <div className="grid grid-cols-2 gap-px">
-        <Skeleton className="h-48 w-full" />
-        <Skeleton className="h-48 w-full" />
-      </div>
+      <Skeleton className="h-48 w-full" />
       <Skeleton className="h-80 w-full" />
     </div>
   )

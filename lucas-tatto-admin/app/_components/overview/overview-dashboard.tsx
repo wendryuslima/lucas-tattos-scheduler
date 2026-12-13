@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import dayjs from "dayjs"
 import "dayjs/locale/pt-br"
-import { CalendarDays, CheckCheck } from "lucide-react"
+import { CalendarDays } from "lucide-react"
 
 export function OverviewDashboard() {
   const { data, isLoading, retry } = useOverview()
@@ -42,7 +42,7 @@ export function OverviewDashboard() {
       </div>
       <section
         aria-label="Indicadores do mês"
-        className="grid grid-cols-2 divide-x divide-border overflow-hidden rounded-lg border border-border bg-panel"
+        className="overflow-hidden rounded-lg border border-border bg-panel"
       >
         <OverviewMetric
           label="Agendamentos do mês"
@@ -52,19 +52,7 @@ export function OverviewDashboard() {
           description="Seu mês, em movimento"
           showArrow
         />
-        <OverviewMetric
-          label="Atendimentos concluídos"
-          value={data.monthCompleted}
-          icon={CheckCheck}
-          unit="neste mês"
-          description="Histórias que já viraram arte"
-        />
       </section>
-      {data.undatedCompleted > 0 && (
-        <p className="mt-3 text-xs leading-relaxed text-pending">
-          {`${data.undatedCompleted} ${data.undatedCompleted === 1 ? "atendimento antigo sem data de conclusão não está incluído" : "atendimentos antigos sem data de conclusão não estão incluídos"} neste total.`}
-        </p>
-      )}
       <TodayAgenda today={data.today} bookings={data.todayBookings} />
     </div>
   )

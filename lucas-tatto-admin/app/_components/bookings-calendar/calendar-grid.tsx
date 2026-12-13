@@ -100,7 +100,7 @@ function BookingDateButton({
             count
               ? modifiers.selected
                 ? "bg-primary-foreground"
-                : "bg-confirmed"
+                : "bg-yellow-400"
               : "bg-transparent",
           )}
         />

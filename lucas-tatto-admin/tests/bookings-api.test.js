@@ -29,7 +29,6 @@ test("preserves the unfiltered response and chronological ordering", async () =>
     {
       id: "booking",
       customerEmail: "cliente@example.test",
-      status: "CONFIRMED",
     },
   ]
   query.mockImplementation(async () => ({ rows }))
@@ -54,32 +53,13 @@ test("preserves the calendar range and studio timezone boundaries", async () => 
   ])
 })
 
-for (const status of ["CONFIRMED", "CANCELLED", "COMPLETED", "NO_SHOW"]) {
-  test(`filters ${status} without requiring a date`, async () => {
-    expect((await request(`?status=${status}`)).status).toBe(200)
-    expect(query.mock.calls[0][0]).toContain('WHERE b."status" = $1')
-    expect(query.mock.calls[0][1]).toEqual([status])
-  })
-}
-
-test("combines the date and status using bound SQL parameters", async () => {
-  expect(
-    (await request("?inicio=2026-12-31&fim=2027-01-01&status=CANCELLED"))
-      .status,
-  ).toBe(200)
-  expect(query.mock.calls[0][0]).toContain('AND b."status" = $3')
-  expect(query.mock.calls[0][1]).toEqual([
-    "2026-12-31T03:00:00.000Z",
-    "2027-01-01T03:00:00.000Z",
-    "CANCELLED",
-  ])
+test("ignores obsolete status filters", async () => {
+  expect((await request("?status=CANCELLED")).status).toBe(200)
+  expect(query.mock.calls[0][0]).not.toContain('b."status"')
+  expect(query.mock.calls[0][1]).toEqual([])
 })
 
 for (const params of [
-  "?status=PENDING",
-  "?status=",
-  "?status=toString",
-  "?status=CONFIRMED%27%20OR%201%3D1--",
   "?inicio=2026-12-10",
   "?fim=2026-12-11",
   "?inicio=2026-02-30&fim=2026-03-01",
@@ -98,7 +78,7 @@ test("accepts the existing calendar's maximum 42-day interval", async () => {
 })
 
 test("returns an empty array when no bookings match", async () => {
-  expect(await (await request("?status=NO_SHOW")).json()).toEqual([])
+  expect(await (await request()).json()).toEqual([])
 })
 
 test("returns the existing error response if the database fails", async () => {

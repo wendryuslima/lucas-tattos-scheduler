@@ -1,11 +1,9 @@
-import { bookingStatuses } from "@/app/_constants/booking-status"
 import { formatStudioDate } from "@/app/_lib/calendar-date"
 import { timeMask } from "@/app/_lib/helpers/date-masks"
 import type { Booking } from "@/app/_types/booking"
 import dayjs from "dayjs"
 
 export function BookingDayItem({ booking }: { booking: Booking }) {
-  const status = bookingStatuses[booking.status]
   const duration = booking.endsAt
     ? dayjs(booking.endsAt).diff(dayjs(booking.date), "minute")
     : null
@@ -21,7 +19,7 @@ export function BookingDayItem({ booking }: { booking: Booking }) {
           </p>
         )}
       </div>
-      <div className={`min-w-0 flex-1 border-l-2 pl-4 ${status.border}`}>
+      <div className="min-w-0 flex-1 border-l-2 border-yellow-400 pl-4">
         <p className="font-semibold">
           {booking.customerName || "Cliente sem nome"}
         </p>
@@ -36,17 +34,7 @@ export function BookingDayItem({ booking }: { booking: Booking }) {
             {booking.notes}
           </p>
         )}
-        {booking.cancellationReason && (
-          <p className="text-text-secondary mt-2 text-sm">
-            Motivo: {booking.cancellationReason}
-          </p>
-        )}
       </div>
-      <span
-        className={`bg-surface-secondary h-fit rounded px-3 py-1.5 text-xs ${status.color}`}
-      >
-        ● {status.label}
-      </span>
     </li>
   )
 }

@@ -2,7 +2,6 @@ import { auth, pool } from "@/app/_lib/auth"
 import { getOverviewRange } from "@/app/_lib/overview-date"
 import {
   monthBookingsQuery,
-  monthCompletedQuery,
   todayBookingsQuery,
 } from "@/app/_lib/overview-queries"
 import type { Overview, TodayBooking } from "@/app/_types/overview"
@@ -17,12 +16,8 @@ export async function GET() {
   try {
     const range = getOverviewRange()
     const monthValues = [range.monthStart, range.monthEnd]
-    const [bookings, completed, today] = await Promise.all([
+    const [bookings, today] = await Promise.all([
       pool.query<{ count: number }>(monthBookingsQuery, monthValues),
-      pool.query<{ count: number; undatedCount: number }>(
-        monthCompletedQuery,
-        monthValues,
-      ),
       pool.query<TodayBooking>(todayBookingsQuery, [
         range.dayStart,
         range.dayEnd,
@@ -31,8 +26,6 @@ export async function GET() {
     const overview: Overview = {
       today: range.today,
       monthBookings: bookings.rows[0].count,
-      monthCompleted: completed.rows[0].count,
-      undatedCompleted: completed.rows[0].undatedCount,
       todayBookings: today.rows,
     }
     return Response.json(overview, {
