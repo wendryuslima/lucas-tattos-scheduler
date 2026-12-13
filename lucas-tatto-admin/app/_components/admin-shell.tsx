@@ -2,7 +2,7 @@
 
 import { AdminBreadcrumb } from "@/app/_components/admin-breadcrumb"
 import { AppSidebar } from "@/app/_components/app-sidebar"
-import { AdminPageSkeleton } from "@/app/_components/skeletons/admin-shell-skeleton"
+import { AdminSidebarSkeleton } from "@/app/_components/skeletons/admin-shell-skeleton"
 import { authClient } from "@/app/_lib/auth-client"
 import {
   SidebarInset,
@@ -12,15 +12,19 @@ import {
 import type { ReactNode } from "react"
 import { redirect } from "next/navigation"
 
-export function AdminShell({ children }: { children: ReactNode }) {
+function AuthenticatedSidebar() {
   const { data: session, isPending } = authClient.useSession()
 
-  if (isPending) return <AdminPageSkeleton />
+  if (isPending) return <AdminSidebarSkeleton />
   if (!session) redirect("/auth")
 
+  return <AppSidebar user={session.user} />
+}
+
+export function AdminShell({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
-      <AppSidebar user={session.user} />
+      <AuthenticatedSidebar />
       <SidebarInset className="min-w-0">
         <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-5 md:px-8">
           <SidebarTrigger
