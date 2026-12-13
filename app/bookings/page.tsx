@@ -7,7 +7,7 @@ import BookingItem, { type BookingItemData } from "../_components/booking-item"
 import type { Prisma } from "@prisma/client"
 import Link from "next/link"
 import { Button } from "../_components/ui/button"
-import { notFound } from "next/navigation"
+import { redirect } from "next/navigation"
 
 const toBookingItem = (
   booking: Prisma.BookingGetPayload<{ include: { user: true; service: true } }>,
@@ -25,7 +25,7 @@ const toBookingItem = (
 const Bookings = async () => {
   const session = await getServerSession(authOptions)
   if (!session?.user) {
-    return notFound()
+    redirect("/login")
   }
   const now = new Date()
 
