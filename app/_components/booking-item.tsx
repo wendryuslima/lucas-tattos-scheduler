@@ -8,6 +8,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import deleteBooking from "../_actions/delete-booking"
 import { formatCurrency } from "../_lib/format-currency"
+import { studioTimezone } from "../_lib/studio-timezone"
 import { Button } from "./ui/button"
 import { ButtonLoading } from "./skeletons/button-loading"
 import { Card, CardContent } from "./ui/card"
@@ -56,7 +57,7 @@ export default function BookingItem({ booking }: { booking: BookingItemData }) {
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {dayjs(booking.date)
-              .tz("America/Sao_Paulo")
+              .tz(studioTimezone)
               .format("DD/MM/YYYY [às] HH:mm")}
           </p>
           <p className="text-sm font-semibold">

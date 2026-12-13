@@ -18,7 +18,7 @@ const input = {
 
 test("accepts an arbitrary Sunday time and stores the studio date in UTC", () => {
   const booking = parseBookingInput(input)
-  assert.equal(booking.date.toISOString(), "2030-01-07T02:17:00.000Z")
+  assert.equal(booking.date.toISOString(), "2030-01-06T22:17:00.000Z")
   assert.equal(booking.customerName, "Cliente teste")
   assert.equal(booking.customerPhone, input.customerPhone)
   assert.equal(booking.serviceName, input.serviceName)
@@ -34,9 +34,38 @@ test("accepts past dates, leap days, zero prices, and BRL", () => {
     price: "0",
     currency: "BRL",
   })
-  assert.equal(booking.date.toISOString(), "2024-02-29T03:00:00.000Z")
+  assert.equal(booking.date.toISOString(), "2024-02-28T23:00:00.000Z")
   assert.equal(booking.price, "0")
   assert.equal(booking.currency, "BRL")
+})
+
+test("stores Barcelona summer appointments using the summer offset", () => {
+  const booking = parseBookingInput({
+    ...input,
+    dateKey: "2026-07-15",
+    time: "00:30",
+  })
+  assert.equal(booking.date.toISOString(), "2026-07-14T22:30:00.000Z")
+})
+
+test("rejects a nonexistent Barcelona time when clocks move forward", () => {
+  assert.throws(() =>
+    parseBookingInput({ ...input, dateKey: "2026-03-29", time: "02:30" }),
+  )
+})
+
+test("converts valid appointments on either side of the summer time changes", () => {
+  for (const [dateKey, time, expected] of [
+    ["2026-03-29", "01:30", "2026-03-29T00:30:00.000Z"],
+    ["2026-03-29", "03:30", "2026-03-29T01:30:00.000Z"],
+    ["2026-10-25", "01:30", "2026-10-24T23:30:00.000Z"],
+    ["2026-10-25", "03:30", "2026-10-25T02:30:00.000Z"],
+  ]) {
+    assert.equal(
+      parseBookingInput({ ...input, dateKey, time }).date.toISOString(),
+      expected,
+    )
+  }
 })
 
 for (const invalid of [

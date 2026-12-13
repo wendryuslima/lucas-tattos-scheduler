@@ -46,18 +46,18 @@ test("mobile indicators and desktop bookings use the studio day rather than UTC"
   const bookings = [
     {
       id: "test-booking",
-      date: "2027-01-01T02:30:00.000Z",
+      date: "2026-12-31T23:30:00.000Z",
       customerName: "Cliente teste",
       serviceName: "Tatuagem teste",
     },
   ]
   for (const compact of [true, false]) {
     const html = renderCalendar("2027-01-01", "semana", compact, bookings)
-    expect(html).toContain("31/12/2026, 1 agendamento")
-    expect(html).toContain("01/01/2027, 0 agendamentos, hoje")
+    expect(html).toContain("31/12/2026, 0 agendamentos")
+    expect(html).toContain("01/01/2027, 1 agendamento, hoje")
     if (!compact) {
       expect(html).toContain("Cliente teste")
-      expect(html).toContain("23:30")
+      expect(html).toContain("00:30")
     }
   }
 })
@@ -84,7 +84,7 @@ test("bookings render without status and use yellow agenda dividers", () => {
     const html = renderToStaticMarkup(<Component booking={booking} />)
     expect(html).toContain("border-yellow-400")
     expect(html).toContain("Cliente teste")
-    expect(html).toContain("10:00")
+    expect(html).toContain("14:00")
     expect(html).not.toMatch(/Confirmado|Cancelado|Concluído|Não compareceu/)
   }
   const list = renderToStaticMarkup(<BookingResults bookings={[booking]} />)
@@ -96,7 +96,7 @@ for (const currency of ["BRL", "EUR"]) {
   test(`manual client details and ${currency} prices appear throughout admin`, () => {
     const booking = {
       id: "manual",
-      date: "2030-01-07T02:17:00.000Z",
+      date: "2030-01-06T22:17:00.000Z",
       endsAt: null,
       customerName: "Cliente manual",
       customerPhone: "+351 912345678",

@@ -1,6 +1,7 @@
 import dayjs from "dayjs"
 import utc from "dayjs/plugin/utc"
 import timezone from "dayjs/plugin/timezone"
+import { studioTimezone } from "./studio-timezone"
 
 dayjs.extend(utc)
 dayjs.extend(timezone)
@@ -68,7 +69,7 @@ export function parseBookingInput(input: BookingInput) {
   let date: Date
   try {
     const localDate = `${input.dateKey} ${input.time}`
-    const parsed = dayjs.tz(localDate, "America/Sao_Paulo")
+    const parsed = dayjs.tz(localDate, studioTimezone)
     if (!parsed.isValid() || parsed.format("YYYY-MM-DD HH:mm") !== localDate) {
       throw new Error("Invalid date")
     }

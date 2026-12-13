@@ -48,10 +48,34 @@ test("preserves the calendar range and studio timezone boundaries", async () => 
   expect(sql).toContain('b."date" < ($2::timestamptz')
   expect(sql).not.toContain('b."status" =')
   expect(values).toEqual([
-    "2026-12-10T03:00:00.000Z",
-    "2026-12-11T03:00:00.000Z",
+    "2026-12-09T23:00:00.000Z",
+    "2026-12-10T23:00:00.000Z",
   ])
 })
+
+for (const [start, end, expected] of [
+  [
+    "2026-07-15",
+    "2026-07-16",
+    ["2026-07-14T22:00:00.000Z", "2026-07-15T22:00:00.000Z"],
+  ],
+  [
+    "2026-03-29",
+    "2026-03-30",
+    ["2026-03-28T23:00:00.000Z", "2026-03-29T22:00:00.000Z"],
+  ],
+  [
+    "2026-10-25",
+    "2026-10-26",
+    ["2026-10-24T22:00:00.000Z", "2026-10-25T23:00:00.000Z"],
+  ],
+]) {
+  test(`uses Barcelona calendar boundaries for ${start}`, async () => {
+    const response = await request(`?inicio=${start}&fim=${end}`)
+    expect(response.status).toBe(200)
+    expect(query.mock.calls[0][1]).toEqual(expected)
+  })
+}
 
 test("ignores obsolete status filters", async () => {
   expect((await request("?status=CANCELLED")).status).toBe(200)

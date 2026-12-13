@@ -52,8 +52,9 @@ da aplicação principal; novos registros usam data e hora livres, sem duração
 
 A página inicial consulta `GET /api/overview`, protegido pela sessão do Admin.
 O projeto representa um único estúdio, sem campo de tenant. As consultas reutilizam
-o pool PostgreSQL existente e usam o fuso `America/Sao_Paulo`, com início inclusivo
-e fim exclusivo.
+o pool PostgreSQL existente e usam o fuso `Europe/Madrid` (Barcelona), com início
+inclusivo e fim exclusivo. Os limites de cada dia e mês consideram o horário de
+verão; os dados continuam armazenados em UTC.
 
 - Agendamentos do mês: contagem por `Booking.date`, incluindo todos os status.
 - Atendimentos concluídos: contagem de `COMPLETED` por `Booking.completedAt`.

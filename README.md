@@ -9,8 +9,14 @@ quem registrou o agendamento; os dados do cliente ficam no próprio agendamento.
 
 Datas e horários são livres, inclusive datas passadas e horários fora do expediente.
 O fluxo não consulta disponibilidade nem impede sobreposições. Novos registros
-não recebem `slotId` ou duração presumida. O fuso continua sendo
-`America/Sao_Paulo`, com armazenamento em UTC.
+não recebem `slotId` ou duração presumida. O fuso do estúdio é
+`Europe/Madrid` (Barcelona), com armazenamento em UTC. Cadastro, disponibilidade,
+exibição e filtros da agenda usam esse fuso, incluindo o horário de verão.
+
+A mudança de fuso não regrava os agendamentos existentes: os instantes em UTC
+são preservados e passam a ser exibidos no horário de Barcelona. Registros
+antigos cadastrados como se já estivessem no horário espanhol precisam de uma
+revisão específica antes de qualquer correção dos dados.
 
 A página `/bookings` mostra os agendamentos registrados pelo usuário, com todos
 os campos. O admin mantém a visão de todos os registros e exibe os detalhes na
@@ -64,7 +70,7 @@ As estruturas de disponibilidade e suas restrições permanecem para os registro
 anteriores. Elas não limitam o novo cadastro manual. Cancelamentos continuam
 atualizando status e metadados, sem apagar os registros.
 
-Guardar datas em UTC e apresentar a agenda em `America/Sao_Paulo`. Os campos
+Guardar datas em UTC e apresentar a agenda em `Europe/Madrid`. Os campos
 `DateTime` mantêm o tipo `timestamp(3)` existente; a conversão de fuso é responsabilidade
 da aplicação. Bloquear um horário não remove seu intervalo: para reutilizá-lo,
 desbloquear o mesmo registro.

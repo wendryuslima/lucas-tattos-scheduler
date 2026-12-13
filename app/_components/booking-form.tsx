@@ -25,6 +25,13 @@ import {
 } from "./ui/select"
 import { cn } from "../_lib/utils"
 import { maskCurrency, unmaskCurrency } from "../_lib/currency-mask"
+import {
+  formatInternationalPhone,
+  maskPhone,
+  phoneCountries,
+  type PhoneCountry,
+} from "../_lib/phone-mask"
+import { CountryFlag } from "./country-flag"
 
 interface BookingFormProps {
   initialService?: { id: string; name: string; price: string }
@@ -43,6 +50,9 @@ export default function BookingForm({
   const [date, setDate] = useState<Date>()
   const [isCalendarOpen, setIsCalendarOpen] = useState(false)
   const [currency, setCurrency] = useState("BRL")
+  const [phoneCountry, setPhoneCountry] = useState<PhoneCountry>("BR")
+  const [phones, setPhones] = useState({ BR: "", ES: "" })
+  const phoneConfig = phoneCountries[phoneCountry]
   const initialPrice = initialService
     ? maskCurrency(Number(initialService.price).toFixed(2))
     : ""
@@ -64,7 +74,10 @@ export default function BookingForm({
     try {
       await createBooking({
         customerName: String(data.get("customerName") ?? ""),
-        customerPhone: String(data.get("customerPhone") ?? ""),
+        customerPhone: formatInternationalPhone(
+          phones[phoneCountry],
+          phoneCountry,
+        ),
         serviceName: String(data.get("serviceName") ?? ""),
         price: unmaskCurrency(price),
         currency: data.get("currency") === "EUR" ? "EUR" : "BRL",
@@ -76,6 +89,8 @@ export default function BookingForm({
       form.reset()
       setDate(undefined)
       setCurrency("BRL")
+      setPhoneCountry("BR")
+      setPhones({ BR: "", ES: "" })
       setPrice(initialPrice)
       onSuccess?.()
     } catch (error) {
@@ -113,15 +128,56 @@ export default function BookingForm({
             </div>
             <div className="space-y-2">
               <Label htmlFor={`${prefix}-phone`}>Telefone</Label>
-              <Input
-                id={`${prefix}-phone`}
-                name="customerPhone"
-                type="tel"
-                autoComplete="off"
-                placeholder="Ex.: +55 11 99999-9999"
-                maxLength={40}
-                required
-              />
+              <div className="flex gap-2">
+                <Select
+                  value={phoneCountry}
+                  onValueChange={(value) => {
+                    if (value === "BR" || value === "ES") setPhoneCountry(value)
+                  }}
+                  disabled={isSaving}
+                >
+                  <SelectTrigger
+                    className="w-[104px] shrink-0 gap-2 px-2"
+                    aria-label="Código do país do telefone"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="min-w-[104px]">
+                    {(["BR", "ES"] as const).map((country) => (
+                      <SelectItem
+                        key={country}
+                        value={country}
+                        aria-label={`${phoneCountries[country].name} ${phoneCountries[country].dialCode}`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <CountryFlag country={country} />
+                          {phoneCountries[country].dialCode}
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Input
+                  id={`${prefix}-phone`}
+                  name="customerPhone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="off"
+                  className="min-w-0 flex-1"
+                  placeholder={phoneConfig.placeholder}
+                  pattern={phoneConfig.pattern}
+                  title={`Informe o telefone no formato ${phoneConfig.placeholder}`}
+                  value={phones[phoneCountry]}
+                  onChange={(event) => {
+                    const phone = maskPhone(event.target.value, phoneCountry)
+                    setPhones((current) => ({
+                      ...current,
+                      [phoneCountry]: phone,
+                    }))
+                  }}
+                  required
+                />
+              </div>
             </div>
             <div className={compact ? "space-y-2" : "space-y-2 md:col-span-2"}>
               <Label htmlFor={`${prefix}-service`}>Serviço</Label>
@@ -201,7 +257,7 @@ export default function BookingForm({
                 id={`${prefix}-timezone`}
                 className="text-xs text-muted-foreground"
               >
-                Horário de Brasília.
+                Horário de Barcelona.
               </p>
             </div>
             <div className="space-y-2">

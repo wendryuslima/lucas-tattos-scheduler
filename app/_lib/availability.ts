@@ -3,11 +3,10 @@ import type { Prisma, PrismaClient } from "@prisma/client"
 import dayjs from "dayjs"
 import utc from "dayjs/plugin/utc"
 import timezone from "dayjs/plugin/timezone"
+import { studioTimezone } from "./studio-timezone"
 
 dayjs.extend(utc)
 dayjs.extend(timezone)
-
-const studioTimezone = "America/Sao_Paulo"
 
 const defaultSettings = {
   weekdays: [1, 2, 3, 4, 5, 6],

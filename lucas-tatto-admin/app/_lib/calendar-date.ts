@@ -8,7 +8,7 @@ import utc from "dayjs/plugin/utc"
 dayjs.extend(utc)
 dayjs.extend(timezone)
 
-export const studioTimezone = "America/Sao_Paulo"
+export const studioTimezone = "Europe/Madrid"
 export { dateMask } from "@/app/_lib/helpers/date-masks"
 
 export function toCalendarDate(value: string) {
