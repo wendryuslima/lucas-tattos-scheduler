@@ -1,4 +1,4 @@
-import { beforeEach, expect, mock, test } from "bun:test"
+import { afterEach, beforeEach, expect, mock, test } from "bun:test"
 
 // No real sessions or database access: exercise the route's public contract.
 const getSession = mock(async () => ({ user: { id: "admin-test" } }))
@@ -9,6 +9,12 @@ mock.module("@/app/_lib/auth", () => ({
 }))
 mock.module("next/headers", () => ({ headers: async () => new Headers() }))
 const { GET } = await import("../app/api/bookings/route")
+const { POST: realtimeToken } = await import("../app/api/realtime/token/route")
+const originalAblyKey = process.env.ABLY_API_KEY
+afterEach(() => {
+  if (originalAblyKey === undefined) delete process.env.ABLY_API_KEY
+  else process.env.ABLY_API_KEY = originalAblyKey
+})
 const request = (params = "") =>
   GET(new Request(`http://localhost/api/bookings${params}`))
 
@@ -22,6 +28,61 @@ test("rejects unauthenticated requests before querying", async () => {
   getSession.mockImplementation(async () => null)
   expect((await request()).status).toBe(401)
   expect(query).not.toHaveBeenCalled()
+})
+
+test("realtime tokens require a session", async () => {
+  getSession.mockImplementation(async () => null)
+  const response = await realtimeToken(
+    new Request("http://localhost/api/realtime/token", { method: "POST" }),
+  )
+  expect(response.status).toBe(401)
+  expect(response.headers.get("cache-control")).toContain("no-store")
+})
+
+test("realtime signing grants only subscribe access, ignoring requested capabilities", async () => {
+  process.env.ABLY_API_KEY = "test.key:c2VjcmV0"
+  const response = await realtimeToken(
+    new Request("http://localhost/api/realtime/token", {
+      method: "POST",
+      headers: {
+        origin: "http://localhost",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        clientId: "other-user",
+        capability: { "*": ["publish"] },
+      }),
+    }),
+  )
+  expect(response.status).toBe(200)
+  const token = await response.json()
+  expect(token.clientId).toBe("admin-test")
+  expect(JSON.parse(token.capability)).toEqual({
+    "studio:bookings": ["subscribe"],
+  })
+  expect(token.ttl).toBe(3_600_000)
+  expect(token.mac).toBeTruthy()
+  expect(JSON.stringify(token)).not.toContain("c2VjcmV0")
+  expect(query).not.toHaveBeenCalled()
+})
+
+test("realtime rejects cross-origin token requests", async () => {
+  const response = await realtimeToken(
+    new Request("http://localhost/api/realtime/token", {
+      method: "POST",
+      headers: { origin: "https://other.example" },
+    }),
+  )
+  expect(response.status).toBe(403)
+})
+
+test("realtime returns a controlled failure when unconfigured", async () => {
+  delete process.env.ABLY_API_KEY
+  const response = await realtimeToken(
+    new Request("http://localhost/api/realtime/token", { method: "POST" }),
+  )
+  expect(response.status).toBe(503)
+  expect(response.headers.get("cache-control")).toContain("no-store")
 })
 
 test("preserves the unfiltered response and chronological ordering", async () => {

@@ -1,6 +1,7 @@
 "use client"
 
 import { AdminBreadcrumb } from "@/app/_components/admin-breadcrumb"
+import { BookingLiveUpdates } from "@/app/_components/booking-live-updates"
 import { AppSidebar } from "@/app/_components/app-sidebar"
 import { AdminSidebarSkeleton } from "@/app/_components/skeletons/admin-shell-skeleton"
 import { authClient } from "@/app/_lib/auth-client"
@@ -21,7 +22,13 @@ function AuthenticatedSidebar() {
   return <AppSidebar user={session.user} />
 }
 
-export function AdminShell({ children }: { children: ReactNode }) {
+export function AdminShell({
+  children,
+  realtimeEnabled,
+}: {
+  children: ReactNode
+  realtimeEnabled: boolean
+}) {
   return (
     <SidebarProvider>
       <AuthenticatedSidebar />
@@ -32,6 +39,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             className="text-text-secondary size-9"
           />
           <AdminBreadcrumb />
+          <BookingLiveUpdates enabled={realtimeEnabled} />
         </header>
         {children}
       </SidebarInset>

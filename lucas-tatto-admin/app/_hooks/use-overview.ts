@@ -1,37 +1,26 @@
+"use client"
+
 import type { Overview } from "@/app/_types/overview"
 import { fetchWithSession } from "@/app/_lib/fetch-with-session"
-import { useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 
 export function useOverview() {
-  const [attempt, setAttempt] = useState(0)
-  const [result, setResult] = useState<{
-    attempt: number
-    data: Overview | null
-  } | null>(null)
-  const isLoading = !result || result.attempt !== attempt
-
-  useEffect(() => {
-    const controller = new AbortController()
-    async function loadOverview() {
-      try {
-        const response = await fetchWithSession("/api/overview", {
-          cache: "no-store",
-          signal: controller.signal,
-        })
-        if (!response.ok) throw new Error()
-        const data: Overview = await response.json()
-        if (!controller.signal.aborted) setResult({ attempt, data })
-      } catch {
-        if (!controller.signal.aborted) setResult({ attempt, data: null })
-      }
-    }
-    loadOverview()
-    return () => controller.abort()
-  }, [attempt])
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ["overview"],
+    queryFn: async ({ signal }): Promise<Overview> => {
+      const response = await fetchWithSession("/api/overview", {
+        cache: "no-store",
+        signal,
+      })
+      if (!response.ok) throw new Error("Não foi possível carregar o resumo.")
+      return response.json()
+    },
+    refetchOnMount: "always",
+  })
 
   return {
-    data: isLoading ? null : result.data,
+    data: data ?? null,
     isLoading,
-    retry: () => setAttempt((value) => value + 1),
+    retry: () => void refetch(),
   }
 }

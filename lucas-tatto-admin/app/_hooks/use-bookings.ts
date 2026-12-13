@@ -21,7 +21,6 @@ export function useBookings(start?: string, end?: string) {
         throw new Error("Não foi possível carregar os agendamentos.")
       return response.json()
     },
-    refetchInterval: 5_000,
     refetchOnMount: "always",
   })
 

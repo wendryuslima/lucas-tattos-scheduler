@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../_lib/auth"
 import { db } from "../_lib/prisma"
+import { publishBookingChanged } from "../_lib/booking-events"
 
 const deleteBooking = async (bookingId: string) => {
   const session = await getServerSession(authOptions)
@@ -26,6 +27,7 @@ const deleteBooking = async (bookingId: string) => {
   if (result.count !== 1) throw new Error("Agendamento não encontrado")
   revalidatePath("/bookings")
   revalidatePath("/")
+  await publishBookingChanged()
 }
 
 export default deleteBooking

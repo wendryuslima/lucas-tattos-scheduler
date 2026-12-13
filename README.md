@@ -1,5 +1,54 @@
 # Lucas Tattoo Scheduler
 
+## Atualização do admin em tempo real (Vercel)
+
+O cadastro publica um aviso `changed` no canal `studio:bookings` do Ably **depois**
+de salvar ou cancelar o agendamento no Neon. O aviso não contém dados do cliente.
+O navegador do admin recebe esse aviso e invalida as queries de agendamentos e
+resumo, atualizando lista, calendário, indicadores e agenda de hoje.
+Não há consultas periódicas de agendamentos nem uma conexão `LISTEN` com o Neon.
+
+### Configuração
+
+1. Crie uma aplicação no [Ably](https://ably.com/) (há um plano gratuito).
+2. Em API Keys, crie uma chave limitada ao canal `studio:bookings`, com permissões
+   **Publish** e **Subscribe**.
+3. Configure `ABLY_API_KEY` com essa chave em **ambos os projetos** na Vercel,
+   em Settings → Environment Variables. Ela é usada apenas no servidor, sem
+   prefixo `NEXT_PUBLIC_`. Não coloque a chave no código nem envie pelo chat.
+4. Faça um novo deploy dos dois projetos. Localmente, adicione a variável aos
+   arquivos `.env` já existentes na raiz e em `lucas-tatto-admin/` e reinicie.
+5. Abra o admin autenticado e verifique o indicador **Ao vivo**. Crie um
+   agendamento no outro aplicativo/navegador: a visualização do período
+   correspondente deve atualizar sem recarregar a página.
+
+É possível usar chaves separadas da mesma aplicação Ably: **Publish** no cadastro
+e **Subscribe** no admin. Use aplicações Ably distintas para produção e testes;
+os dois projetos de cada ambiente devem apontar para a mesma aplicação Ably.
+
+O admin valida a sessão antes de emitir um token de uma hora, limitado a
+**Subscribe** nesse canal. O navegador nunca recebe a chave secreta. As conexões
+em tempo real ficam no Ably; a Vercel só atende publicação, autenticação e
+consultas normais. A autenticação/renovação de sessão ainda pode acessar o Neon.
+
+### Falhas e recuperação
+
+- Sem a configuração, o admin mostra que a atualização ao vivo está indisponível.
+  O botão **Atualizar**, a navegação e o retorno à aba continuam buscando dados.
+- Ao conectar/reconectar ou recuperar a assinatura, o admin busca o estado atual
+  para cobrir mudanças ocorridas durante a desconexão.
+- A publicação é aguardada com tempo de requisição limitado e uma tentativa
+  adicional. Se o Ably falhar, o agendamento continua salvo e o servidor registra
+  um aviso. Não existe fila persistente de reenvio: nesse caso, o admin recupera
+  o dado no próximo evento, reconexão, retorno à aba ou atualização manual.
+- Alterações feitas diretamente por SQL não publicam eventos. Novos fluxos que
+  alterem agendamentos devem publicar o mesmo aviso após confirmar a gravação.
+
+Testes sem acessar serviços externos: `npm run test:realtime` na raiz;
+`bun test tests/booking-events.test.js tests/bookings-api.test.js` no admin.
+Para verificar em produção, teste também desconectar/reconectar o admin e
+confirmar que os agendamentos criados durante a desconexão aparecem.
+
 ## Agendamento manual
 
 A página inicial permite que um usuário autenticado registre uma sessão para um

@@ -3,6 +3,7 @@
 import { authOptions } from "@/app/_lib/auth"
 import { parseBookingInput, type BookingInput } from "@/app/_lib/booking-input"
 import { db } from "@/app/_lib/prisma"
+import { publishBookingChanged } from "@/app/_lib/booking-events"
 import { revalidatePath } from "next/cache"
 import { getServerSession } from "next-auth"
 
@@ -23,6 +24,7 @@ export const createBooking = async (params: BookingInput) => {
   revalidatePath("/")
   revalidatePath("/barbershop/[id]", "page")
   revalidatePath("/bookings")
+  await publishBookingChanged()
 }
 
 export default createBooking

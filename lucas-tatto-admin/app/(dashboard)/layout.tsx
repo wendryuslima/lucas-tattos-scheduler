@@ -5,7 +5,9 @@ import type { ReactNode } from "react"
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <QueryProvider>
-      <AdminShell>{children}</AdminShell>
+      <AdminShell realtimeEnabled={Boolean(process.env.ABLY_API_KEY)}>
+        {children}
+      </AdminShell>
     </QueryProvider>
   )
 }

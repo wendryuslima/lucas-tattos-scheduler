@@ -37,6 +37,22 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Visão geral
 
+### Atualização ao vivo
+
+O painel recebe avisos do Ably e invalida as queries `bookings` (todos os
+períodos) e `overview`. As queries em uso são buscadas novamente; períodos
+inativos ficam marcados como desatualizados. Foi removida a consulta a cada
+5 segundos. O resumo também utiliza React Query.
+
+Configure `ABLY_API_KEY` no servidor deste projeto e no cadastro usando a mesma
+aplicação Ably e o canal `studio:bookings`. O endpoint `POST /api/realtime/token`
+exige sessão e só concede permissão de assinatura; não aceita permissões ou
+identidade enviados pelo navegador. Veja o [guia completo](../README.md#atualização-do-admin-em-tempo-real-vercel).
+
+O cabeçalho mostra a conexão e oferece **Atualizar**. Reconexão e retorno à aba
+recuperam o estado atual. Sem chave, não é iniciada uma conexão de eventos, e
+as consultas continuam disponíveis sob demanda.
+
 ### Dados dos agendamentos manuais
 
 A lista, o calendário e a agenda de hoje exibem o nome e telefone do cliente,
