@@ -188,6 +188,21 @@ test(
         true,
       )
 
+      query(`UPDATE "User" SET "name" = 'Registering user' WHERE "id" = 'client';
+        UPDATE "Booking" SET "customerName" = 'Manual customer', "customerPhone" = '+351 912345678',
+          "serviceName" = 'Custom tattoo', "price" = 1234.56, "currency" = 'EUR'
+        WHERE "id" = 'day-start';`)
+      const manual = rows(todayBookingsQuery, [
+        "2026-12-10T03:00:00Z",
+        "2026-12-11T03:00:00Z",
+      ])[0]
+      assert.equal(manual.customerName, "Manual customer")
+      assert.equal(manual.customerPhone, "+351 912345678")
+      assert.equal(manual.serviceName, "Custom tattoo")
+      assert.equal(manual.price, 1234.56)
+      assert.equal(manual.currency, "EUR")
+      assert.equal(manual.endsAt, null)
+
       query(
         `SET TIME ZONE 'Asia/Tokyo'; UPDATE "Booking" SET "status" = 'COMPLETED' WHERE "id" = 'day-start'`,
       )

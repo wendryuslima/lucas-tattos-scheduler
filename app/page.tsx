@@ -13,13 +13,14 @@ export default function Home() {
             <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
               Lucas Tattoo / Agenda
             </p>
-            <h1>Seu próximo horário começa aqui.</h1>
+            <h1>Registrar agendamento</h1>
             <p className="text-muted-foreground">
-              Escolha uma data e um horário disponível para agendar sua sessão.
+              Cadastre o cliente, o serviço e o valor da sessão. Informe o dia e
+              o horário combinados com o cliente.
             </p>
           </div>
           <Button className="w-full" asChild variant="outline">
-            <Link href="/bookings">Meus agendamentos</Link>
+            <Link href="/bookings">Ver agendamentos</Link>
           </Button>
         </div>
         <BookingForm />

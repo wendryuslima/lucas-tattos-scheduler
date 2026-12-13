@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation"
 
 const Header = () => {
   const pathname = usePathname()
-  const currentPage = pathname === "/bookings" ? "Meus agendamentos" : "Agenda"
+  const currentPage = pathname === "/bookings" ? "Agendamentos" : "Agenda"
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-5 md:px-8">

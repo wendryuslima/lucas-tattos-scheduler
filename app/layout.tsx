@@ -19,7 +19,7 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: "Lucas Tattoo",
-  description: "Agende sua sessão no Lucas Tattoo",
+  description: "Gerencie os agendamentos do Lucas Tattoo",
 }
 
 export default function RootLayout({

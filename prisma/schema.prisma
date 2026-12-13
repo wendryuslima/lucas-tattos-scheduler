@@ -90,6 +90,11 @@ enum BookingStatus {
   NO_SHOW
 }
 
+enum BookingCurrency {
+  BRL
+  EUR
+}
+
 model AvailabilitySlot {
   id        String    @id @default(uuid())
   startsAt  DateTime
@@ -114,11 +119,17 @@ model AvailabilitySettings {
 }
 
 model Booking {
-  id        String            @id @default(uuid())
+  id        String             @id @default(uuid())
   userId    String
-  user      User              @relation("BookingCustomer", fields: [userId], references: [id], onDelete: Restrict)
+  user      User               @relation("BookingCustomer", fields: [userId], references: [id], onDelete: Restrict)
   serviceId String?
   service   BarbershopService? @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  customerName  String?
+  customerPhone String?
+  serviceName   String?
+  price         Decimal?        @db.Decimal(10, 2)
+  currency      BookingCurrency @default(BRL)
 
   slotId String?
   slot   AvailabilitySlot? @relation(fields: [slotId], references: [id], onDelete: Restrict)

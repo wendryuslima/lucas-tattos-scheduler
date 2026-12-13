@@ -1,5 +1,6 @@
 import { formatStudioDate } from "@/app/_lib/calendar-date"
 import { timeMask } from "@/app/_lib/helpers/date-masks"
+import { formatBookingPrice } from "@/app/_lib/format-booking-price"
 import type { TodayBooking } from "@/app/_types/overview"
 import dayjs from "dayjs"
 
@@ -35,6 +36,12 @@ export function TodayBookingItem({ booking }: { booking: TodayBooking }) {
         </p>
         <p className="text-text-secondary mt-2 break-words text-[9px] sm:text-xs">
           {booking.serviceName || "Sessão de tatuagem"}
+        </p>
+        <p className="text-text-secondary mt-2 break-words text-[9px] sm:text-xs">
+          Telefone: {booking.customerPhone || "Não informado"}
+        </p>
+        <p className="mt-2 text-[11px] font-semibold sm:text-sm">
+          {formatBookingPrice(booking)}
         </p>
       </div>
     </li>

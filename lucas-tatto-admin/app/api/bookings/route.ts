@@ -40,8 +40,10 @@ export async function GET(request: Request) {
       `
       SELECT b."id", b."date" AT TIME ZONE 'UTC' AS "date",
         slot."endsAt" AT TIME ZONE 'UTC' AS "endsAt",
-        customer."name" AS "customerName", customer."email" AS "customerEmail",
-        service."name" AS "serviceName", b."notes"
+        COALESCE(b."customerName", customer."name") AS "customerName",
+        b."customerPhone", customer."email" AS "customerEmail",
+        COALESCE(b."serviceName", service."name") AS "serviceName",
+        COALESCE(b."price", service."price") AS "price", b."currency", b."notes"
       FROM "Booking" b
       JOIN "User" customer ON customer."id" = b."userId"
       LEFT JOIN "AvailabilitySlot" slot ON slot."id" = b."slotId"

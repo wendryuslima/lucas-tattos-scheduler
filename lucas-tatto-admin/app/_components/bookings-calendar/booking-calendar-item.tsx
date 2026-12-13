@@ -1,5 +1,6 @@
 import { formatStudioDate } from "@/app/_lib/calendar-date"
 import { timeMask } from "@/app/_lib/helpers/date-masks"
+import { formatBookingPrice } from "@/app/_lib/format-booking-price"
 import type { Booking } from "@/app/_types/booking"
 import { Button } from "@/components/ui/button"
 
@@ -26,6 +27,9 @@ export function BookingCalendarItem({
           </span>
           <span className="text-text-secondary mt-1 block truncate text-xs font-normal">
             {booking.serviceName || "Sessão de tatuagem"}
+          </span>
+          <span className="mt-1 block text-xs font-normal">
+            {formatBookingPrice(booking)}
           </span>
         </span>
       </Button>

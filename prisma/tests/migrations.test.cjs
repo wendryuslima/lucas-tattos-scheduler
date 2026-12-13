@@ -121,6 +121,34 @@ test("tattoo scheduling migrations on PostgreSQL", async (t) => {
       )
     }
 
+    await t.test(
+      "preserves legacy details and accepts manual bookings without slots",
+      () => {
+        assert.equal(
+          query(`SELECT "serviceName", "price", "currency", "customerPhone" IS NULL
+          FROM "Booking" WHERE "id" = 'legacy';`),
+          "Tattoo|100.00|BRL|t",
+        )
+        for (const currency of ["BRL", "EUR"]) {
+          query(`INSERT INTO "Booking" ("id", "userId", "customerName", "customerPhone", "serviceName", "price", "currency", "date", "updatedAt")
+          VALUES ('manual-${currency}', 'client', 'Manual client', '+351 912345678', 'Custom tattoo', 1250.50, '${currency}', '2030-01-07 02:17', NOW());`)
+          assert.equal(
+            query(`SELECT "customerName", "customerPhone", "serviceName", "price", "currency", "slotId" IS NULL, "serviceId" IS NULL
+            FROM "Booking" WHERE "id" = 'manual-${currency}';`),
+            `Manual client|+351 912345678|Custom tattoo|1250.50|${currency}|t|t`,
+          )
+        }
+        rejected(
+          `UPDATE "Booking" SET "price" = -1 WHERE "id" = 'manual-BRL';`,
+          "Booking_price_nonnegative",
+        )
+        rejected(
+          `UPDATE "Booking" SET "currency" = 'USD' WHERE "id" = 'manual-BRL';`,
+          "BookingCurrency",
+        )
+      },
+    )
+
     await t.test("failed booking rolls back the newly created slot", () => {
       rejected(
         `BEGIN;

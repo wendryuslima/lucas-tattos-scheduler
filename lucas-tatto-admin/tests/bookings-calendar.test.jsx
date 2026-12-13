@@ -3,9 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server"
 import dayjs from "dayjs"
 import { CalendarGrid } from "../app/_components/bookings-calendar/calendar-grid"
 import { BookingDayItem } from "../app/_components/bookings-calendar/booking-day-item"
+import { BookingCalendarItem } from "../app/_components/bookings-calendar/booking-calendar-item"
 import { TodayBookingItem } from "../app/_components/overview/today-booking-item"
 import { BookingResults } from "../app/_components/bookings-list/booking-results"
 import { getCalendarRange, toCalendarDate } from "../app/_lib/calendar-date"
+import { formatBookingPrice } from "../app/_lib/format-booking-price"
 
 function renderCalendar(date, view, compact = false, bookings = []) {
   const selected = dayjs.utc(date)
@@ -86,6 +88,59 @@ test("bookings render without status and use yellow agenda dividers", () => {
     expect(html).not.toMatch(/Confirmado|Cancelado|Concluído|Não compareceu/)
   }
   const list = renderToStaticMarkup(<BookingResults bookings={[booking]} />)
-  expect(list).toContain("cliente@example.test")
+  expect(list).not.toContain("cliente@example.test")
   expect(list).not.toContain("Status")
+})
+
+for (const currency of ["BRL", "EUR"]) {
+  test(`manual client details and ${currency} prices appear throughout admin`, () => {
+    const booking = {
+      id: "manual",
+      date: "2030-01-07T02:17:00.000Z",
+      endsAt: null,
+      customerName: "Cliente manual",
+      customerPhone: "+351 912345678",
+      customerEmail: "responsavel@example.test",
+      serviceName: "Fechamento de braço",
+      price: "1250.50",
+      currency,
+      notes: "Observação preservada",
+    }
+    for (const Component of [
+      BookingDayItem,
+      TodayBookingItem,
+      BookingCalendarItem,
+    ]) {
+      const html = renderToStaticMarkup(
+        <Component booking={booking} onSelect={() => {}} />,
+      )
+      expect(html).toContain(booking.customerName)
+      expect(html).toContain(booking.serviceName)
+      expect(html).toContain(formatBookingPrice(booking))
+      expect(html).toContain("23:17")
+      expect(html).not.toContain("min de sessão")
+      expect(html).not.toContain(booking.customerEmail)
+    }
+    const html = renderToStaticMarkup(<BookingResults bookings={[booking]} />)
+    expect(html).not.toContain(booking.customerEmail)
+    for (const text of [
+      booking.customerName,
+      booking.customerPhone,
+      booking.serviceName,
+      formatBookingPrice(booking),
+      "06/01/2030",
+      "23:17",
+    ]) {
+      expect(html).toContain(text)
+    }
+  })
+}
+
+test("unknown legacy prices stay unknown while zero is formatted", () => {
+  expect(formatBookingPrice({ price: null, currency: "BRL" })).toBe(
+    "Valor não informado",
+  )
+  expect(formatBookingPrice({ price: "0.00", currency: "EUR" })).toContain(
+    "0,00",
+  )
 })

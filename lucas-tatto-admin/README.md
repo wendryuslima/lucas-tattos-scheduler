@@ -37,6 +37,19 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Visão geral
 
+### Dados dos agendamentos manuais
+
+A lista, o calendário e a agenda de hoje exibem o nome e telefone do cliente,
+serviço e valor com moeda (real ou euro). Os dados informados no agendamento têm
+prioridade sobre os vínculos legados de usuário e serviço.
+Registros sem preço mostram "Valor não informado".
+
+Aplique `20261213120000_manual_booking_details` usando `npx prisma migrate deploy`
+na raiz antes de executar este admin atualizado. A criação ocorre no formulário
+da aplicação principal; novos registros usam data e hora livres, sem duração presumida.
+
+### Consultas
+
 A página inicial consulta `GET /api/overview`, protegido pela sessão do Admin.
 O projeto representa um único estúdio, sem campo de tenant. As consultas reutilizam
 o pool PostgreSQL existente e usam o fuso `America/Sao_Paulo`, com início inclusivo

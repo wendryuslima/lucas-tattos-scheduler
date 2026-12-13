@@ -1,146 +1,274 @@
 "use client"
 
+import { useState, type FormEvent } from "react"
 import dayjs from "dayjs"
-import { useEffect, useState } from "react"
+import { ptBR } from "date-fns/locale"
+import { CalendarIcon, ClockIcon } from "lucide-react"
 import { useSession } from "next-auth/react"
 import { toast } from "sonner"
 import { createBooking } from "../_actions/create-booking"
-import { getAvailableTimesForDate } from "../_lib/fetch-available-times"
-import ServiceBookingCalendar from "./service-booking-calendar"
-import ServiceBookingTimes from "./service-booking-times"
 import SigInDialog from "./sign-in-dialog"
 import { Button } from "./ui/button"
 import { ButtonLoading } from "./skeletons/button-loading"
 import { Card, CardContent } from "./ui/card"
 import { Dialog, DialogContent, DialogTrigger } from "./ui/dialog"
+import { Input } from "./ui/input"
+import { Label } from "./ui/label"
+import { Calendar } from "./ui/calendar"
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select"
+import { cn } from "../_lib/utils"
+import { maskCurrency, unmaskCurrency } from "../_lib/currency-mask"
 
-export default function BookingForm() {
+interface BookingFormProps {
+  initialService?: { id: string; name: string; price: string }
+  onSuccess?: () => void
+  compact?: boolean
+}
+
+export default function BookingForm({
+  initialService,
+  onSuccess,
+  compact = false,
+}: BookingFormProps) {
   const { data: session, status } = useSession()
-  const [day, setDay] = useState<Date>()
-  const [time, setTime] = useState<string>()
-  const [times, setTimes] = useState<string[]>([])
-  const [isLoading, setIsLoading] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
-  const [loadError, setLoadError] = useState(false)
-  const [refresh, setRefresh] = useState(0)
+  const [error, setError] = useState<string>()
+  const [date, setDate] = useState<Date>()
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false)
+  const [currency, setCurrency] = useState("BRL")
+  const initialPrice = initialService
+    ? maskCurrency(Number(initialService.price).toFixed(2))
+    : ""
+  const [price, setPrice] = useState(initialPrice)
+  const prefix = initialService?.id ?? "booking"
 
-  useEffect(() => {
-    if (!day) return
-    let active = true
-    setIsLoading(true)
-    setLoadError(false)
-    getAvailableTimesForDate(dayjs(day).format("YYYY-MM-DD"))
-      .then((available) => {
-        if (active) setTimes(available)
-      })
-      .catch(() => {
-        if (active) {
-          setTimes([])
-          setLoadError(true)
-        }
-      })
-      .finally(() => {
-        if (active) setIsLoading(false)
-      })
-    return () => {
-      active = false
+  const handleBooking = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (isSaving || !session?.user) return
+    if (!date) {
+      setError("Selecione o dia do agendamento.")
+      setIsCalendarOpen(true)
+      return
     }
-  }, [day, refresh])
-
-  const handleBooking = async () => {
-    if (!day || !time || isSaving) return
+    const form = event.currentTarget
+    const data = new FormData(form)
     setIsSaving(true)
+    setError(undefined)
     try {
-      await createBooking({ dateKey: dayjs(day).format("YYYY-MM-DD"), time })
-      toast.success("Agendamento confirmado!")
-      setTime(undefined)
-      setRefresh((value) => value + 1)
+      await createBooking({
+        customerName: String(data.get("customerName") ?? ""),
+        customerPhone: String(data.get("customerPhone") ?? ""),
+        serviceName: String(data.get("serviceName") ?? ""),
+        price: unmaskCurrency(price),
+        currency: data.get("currency") === "EUR" ? "EUR" : "BRL",
+        dateKey: String(data.get("dateKey") ?? ""),
+        time: String(data.get("time") ?? ""),
+        serviceId: initialService?.id,
+      })
+      toast.success("Agendamento registrado!")
+      form.reset()
+      setDate(undefined)
+      setCurrency("BRL")
+      setPrice(initialPrice)
+      onSuccess?.()
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Não foi possível agendar",
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível registrar o agendamento. Tente novamente.",
       )
-      setTime(undefined)
-      setRefresh((value) => value + 1)
     } finally {
       setIsSaving(false)
     }
   }
 
   return (
-    <Card className="overflow-hidden">
-      <CardContent className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2 md:gap-10 md:p-8">
-        <div className="min-w-0">
-          <h2 className="mt-2 text-xl">Escolha um dia</h2>
-          <ServiceBookingCalendar
-            selectedDay={day}
-            onSelect={(selected) => {
-              setIsLoading(Boolean(selected))
-              setDay(selected)
-              setTime(undefined)
-              setTimes([])
-            }}
-          />
-        </div>
-        <div className="flex min-w-0 flex-col border-t pt-6 md:border-l md:border-t-0 md:pl-10 md:pt-0">
-          <h2 className="mt-2 text-xl">Escolha um horário</h2>
-          <p className="mb-6 mt-2 text-sm text-muted-foreground">
-            Horários de Brasília, definidos pelo estúdio.
-          </p>
-          {!day ? (
-            <p className="text-sm text-muted-foreground">
-              Selecione uma data para ver os horários disponíveis.
-            </p>
-          ) : loadError ? (
-            <p className="text-sm text-destructive">
-              Não foi possível carregar os horários. Selecione a data novamente.
-            </p>
-          ) : (
-            <ServiceBookingTimes
-              times={times}
-              selectedTime={time}
-              isLoading={isLoading}
-              onSelect={setTime}
-            />
-          )}
-          {day && time && (
-            <p className="mb-6 text-sm">
-              Sua sessão:{" "}
-              <strong>
-                {dayjs(day).format("DD/MM/YYYY")} às {time}
-              </strong>
-            </p>
-          )}
-          <div className="mt-auto w-full pt-6">
-            {session?.user ? (
-              <Button
-                className="w-full"
-                disabled={!day || !time || isSaving || isLoading}
-                onClick={handleBooking}
-              >
-                {isSaving ? (
-                  <ButtonLoading label="Agendando" />
-                ) : (
-                  "Confirmar agendamento"
-                )}
-              </Button>
-            ) : (
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button className="w-full" disabled={status === "loading"}>
-                    {status === "loading" ? (
-                      <ButtonLoading label="Carregando" />
-                    ) : (
-                      "Entrar para agendar"
+    <Card>
+      <CardContent className={compact ? "p-4" : "p-6 md:p-8"}>
+        <form onSubmit={handleBooking} className="space-y-6">
+          <fieldset
+            disabled={isSaving}
+            className={`grid min-w-0 gap-6 ${compact ? "" : "md:grid-cols-2"}`}
+          >
+            <legend className="mb-6 text-lg font-semibold">
+              Dados do agendamento
+            </legend>
+            <div className="space-y-2">
+              <Label htmlFor={`${prefix}-name`}>Nome do cliente</Label>
+              <Input
+                id={`${prefix}-name`}
+                name="customerName"
+                autoComplete="off"
+                placeholder="Nome completo"
+                maxLength={120}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={`${prefix}-phone`}>Telefone</Label>
+              <Input
+                id={`${prefix}-phone`}
+                name="customerPhone"
+                type="tel"
+                autoComplete="off"
+                placeholder="Ex.: +55 11 99999-9999"
+                maxLength={40}
+                required
+              />
+            </div>
+            <div className={compact ? "space-y-2" : "space-y-2 md:col-span-2"}>
+              <Label htmlFor={`${prefix}-service`}>Serviço</Label>
+              <Input
+                id={`${prefix}-service`}
+                name="serviceName"
+                placeholder="Ex.: fechamento de braço"
+                defaultValue={initialService?.name}
+                maxLength={200}
+                required
+              />
+            </div>
+            <div className="min-w-0 space-y-2">
+              <Label htmlFor={`${prefix}-date`}>Dia</Label>
+              <input
+                type="hidden"
+                name="dateKey"
+                value={date ? dayjs(date).format("YYYY-MM-DD") : ""}
+              />
+              <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    id={`${prefix}-date`}
+                    type="button"
+                    variant="outline"
+                    disabled={isSaving}
+                    className={cn(
+                      "w-full justify-between px-3 text-left font-normal",
+                      !date && "text-muted-foreground",
                     )}
+                    aria-required="true"
+                  >
+                    <span>
+                      {date
+                        ? dayjs(date).format("DD/MM/YYYY")
+                        : "Selecione uma data"}
+                    </span>
+                    <CalendarIcon
+                      className="ml-2 h-4 w-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
                   </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <SigInDialog />
-                </DialogContent>
-              </Dialog>
-            )}
-          </div>
-        </div>
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={date}
+                    defaultMonth={date}
+                    onSelect={(selected) => {
+                      setDate(selected)
+                      setIsCalendarOpen(false)
+                    }}
+                    locale={ptBR}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div className="min-w-0 space-y-2">
+              <Label htmlFor={`${prefix}-time`}>Horário</Label>
+              <div className="relative">
+                <Input
+                  id={`${prefix}-time`}
+                  name="time"
+                  type="time"
+                  step="60"
+                  className="relative pr-10 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:h-4 [&::-webkit-calendar-picker-indicator]:w-4 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0"
+                  aria-describedby={`${prefix}-timezone`}
+                  required
+                />
+                <ClockIcon
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </div>
+              <p
+                id={`${prefix}-timezone`}
+                className="text-xs text-muted-foreground"
+              >
+                Horário de Brasília.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={`${prefix}-price`}>Valor</Label>
+              <Input
+                id={`${prefix}-price`}
+                name="price"
+                inputMode="decimal"
+                placeholder="0,00"
+                value={price}
+                onChange={(event) => setPrice(maskCurrency(event.target.value))}
+                maxLength={14}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={`${prefix}-currency`}>Moeda</Label>
+              <Select
+                name="currency"
+                value={currency}
+                onValueChange={setCurrency}
+                disabled={isSaving}
+              >
+                <SelectTrigger id={`${prefix}-currency`}>
+                  <SelectValue placeholder="Selecione a moeda" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="BRL">Real (R$)</SelectItem>
+                  <SelectItem value="EUR">Euro (€)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </fieldset>
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          {session?.user ? (
+            <Button className="w-full" type="submit" disabled={isSaving}>
+              {isSaving ? (
+                <ButtonLoading label="Registrando" />
+              ) : (
+                "Registrar agendamento"
+              )}
+            </Button>
+          ) : (
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button
+                  type="button"
+                  className="w-full"
+                  disabled={status === "loading"}
+                >
+                  {status === "loading" ? (
+                    <ButtonLoading label="Carregando" />
+                  ) : (
+                    "Entrar para registrar agendamento"
+                  )}
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <SigInDialog />
+              </DialogContent>
+            </Dialog>
+          )}
+        </form>
       </CardContent>
     </Card>
   )

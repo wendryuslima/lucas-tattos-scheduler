@@ -1,6 +1,37 @@
 # Lucas Tattoo Scheduler
 
-## Banco compartilhado e transição da agenda
+## Agendamento manual
+
+A página inicial permite que um usuário autenticado registre uma sessão para um
+cliente, informando nome, telefone, serviço em texto livre, valor, moeda (BRL ou
+EUR), dia e horário. O cliente não precisa de uma conta. `Booking.userId` identifica
+quem registrou o agendamento; os dados do cliente ficam no próprio agendamento.
+
+Datas e horários são livres, inclusive datas passadas e horários fora do expediente.
+O fluxo não consulta disponibilidade nem impede sobreposições. Novos registros
+não recebem `slotId` ou duração presumida. O fuso continua sendo
+`America/Sao_Paulo`, com armazenamento em UTC.
+
+A página `/bookings` mostra os agendamentos registrados pelo usuário, com todos
+os campos. O admin mantém a visão de todos os registros e exibe os detalhes na
+lista, no calendário e na agenda de hoje. O telefone é o contato do cliente.
+
+Antes de iniciar as aplicações atualizadas, aplique a migration
+`20261213120000_manual_booking_details` pelo projeto raiz:
+
+```bash
+npx prisma migrate deploy
+npx prisma generate
+```
+
+A migration preserva os registros anteriores e copia nome, serviço e preço já
+conhecidos. Telefone e preço desconhecidos continuam vazios. Os preços são
+armazenados como decimais com duas casas, com moeda separada e sem conversão cambial.
+
+Validação do formulário e dos valores: `npm run test:bookings`.
+Validação das migrations em PostgreSQL descartável: `npm run test:db` (exige Docker).
+
+## Banco compartilhado e histórico da agenda
 
 O schema e o histórico de migrations continuam em `prisma/`. Cliente e admin
 devem usar esse mesmo modelo e banco, com uma única etapa responsável por aplicar
@@ -22,25 +53,16 @@ As tabelas de autenticação permanecem sem papel `CLIENT`/`ADMIN`. O controle d
 painel será implementado no servidor usando o `ADMIN_USER_ID` configurado manualmente;
 esta migration não implementa a autorização do painel.
 
-### Compatibilidade e próxima etapa
+### Compatibilidade com horários anteriores
 
-Esta etapa prepara o banco; as telas e ações existentes ainda usam o fluxo antigo.
 `Barbershop`, `BarbershopService` e `Booking.date` foram preservados para não quebrar
-seus consumidores nem descartar dados. `Booking.slotId` é opcional durante a
-transição, pois as reservas antigas não têm duração conhecida. O status inicial
+seus consumidores nem descartar dados. `Booking.slotId` é opcional: reservas
+legadas e novos registros manuais podem não ter duração conhecida. O status inicial
 delas é `CONFIRMED`: uma data passada não comprova conclusão ou falta.
 
-Antes de ativar a nova agenda, adaptar as ações e telas para:
-
-1. Mostrar os horários cadastrados pelo admin, substituindo a lista fixa de horas.
-2. Exigir `slotId` em toda nova reserva, copiar `startsAt` para `Booking.date` e
-   verificar no servidor que o horário está no futuro, desbloqueado e desocupado.
-   Coordenar reserva e bloqueio por transação/bloqueio da mesma linha de horário.
-3. Impedir alterações silenciosas de início/fim ou bloqueio de horários reservados.
-4. Cancelar por atualização de status e metadados, filtrando por usuário autenticado
-   ou validando `ADMIN_USER_ID`; adaptar listagens para considerar o status.
-5. Revisar reservas legadas futuras e atribuir os períodos corretos antes de abrir
-   a nova disponibilidade. As restrições por slot não cobrem reservas com `slotId` nulo.
+As estruturas de disponibilidade e suas restrições permanecem para os registros
+anteriores. Elas não limitam o novo cadastro manual. Cancelamentos continuam
+atualizando status e metadados, sem apagar os registros.
 
 Guardar datas em UTC e apresentar a agenda em `America/Sao_Paulo`. Os campos
 `DateTime` mantêm o tipo `timestamp(3)` existente; a conversão de fuso é responsabilidade

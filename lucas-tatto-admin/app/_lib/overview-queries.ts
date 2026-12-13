@@ -8,7 +8,10 @@ export const monthBookingsQuery = `
 export const todayBookingsQuery = `
   SELECT b."id", b."date" AT TIME ZONE 'UTC' AS "date",
     slot."endsAt" AT TIME ZONE 'UTC' AS "endsAt",
-    customer."name" AS "customerName", service."name" AS "serviceName"
+    COALESCE(b."customerName", customer."name") AS "customerName",
+    b."customerPhone",
+    COALESCE(b."serviceName", service."name") AS "serviceName",
+    COALESCE(b."price", service."price") AS "price", b."currency"
   FROM "Booking" b
   JOIN "User" customer ON customer."id" = b."userId"
   LEFT JOIN "AvailabilitySlot" slot ON slot."id" = b."slotId"
